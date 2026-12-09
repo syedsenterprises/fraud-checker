@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fraud Checker — paste a message or link and check if it is a scam, in plain words. Free, no sign-up, nothing leaves your phone.">
+<title>Fraud Checker — Is this a scam?</title>
+<style>
+  /* Mobile-first, light theme, high contrast. No external files. */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #1c1c1c;
+    background: #f4f4f2;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; }
+  header { background: #143a6b; color: #fff; }
+  header .wrap { padding-top: 24px; padding-bottom: 24px; }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+  .subtitle { margin: 0 0 8px; font-size: 18px; }
+  .free-note { margin: 0; font-size: 16px; opacity: 0.9; }
+  h2 { font-size: 21px; margin: 24px 0 8px; }
+  label { display: block; font-weight: 700; margin: 16px 0 8px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin: 16px 0 0; }
+  .tab-btn {
+    flex: 1;
+    padding: 14px 8px;
+    font-size: 17px;
+    font-weight: 700;
+    border: 2px solid #143a6b;
+    border-radius: 8px;
+    background: #fff;
+    color: #143a6b;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #143a6b; color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  textarea {
+    width: 100%;
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 12px;
+    border: 2px solid #777;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c1c1c;
+  }
+  .btn-row { display: flex; gap: 12px; margin-top: 12px; }
+  button.primary, button.secondary {
+    min-height: 52px;
+    padding: 12px 26px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button.primary { background: #1455d9; color: #fff; border: none; flex: 1; }
+  button.secondary { background: #fff; color: #1c1c1c; border: 2px solid #555; }
+  button:focus-visible, textarea:focus-visible, .tab-btn:focus-visible, .example-buttons button:focus-visible {
+    outline: 3px solid #ffbf47;
+    outline-offset: 2px;
+  }
+
+  /* Examples */
+  .examples { margin-top: 20px; }
+  .examples p { margin: 0 0 8px; }
+  .example-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .example-buttons button {
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 20px;
+    border: 2px solid #1455d9;
+    background: #fff;
+    color: #1455d9;
+    cursor: pointer;
+  }
+  .example-note { font-size: 15px; color: #444; margin-top: 8px; }
+
+  /* Verdict box */
+  .result { border-radius: 10px; padding: 18px; margin-top: 20px; border: 2px solid; }
+  .verdict-danger { background: #fdecea; border-color: #b00020; }
+  .verdict-caution { background: #fff4e0; border-color: #8a5a00; }
+  .verdict-safe { background: #e8f5ec; border-color: #1b6e3a; }
+  .verdict-word { font-size: 26px; font-weight: 800; margin: 0 0 8px; }
+  .verdict-danger .verdict-word { color: #b00020; }
+  .verdict-caution .verdict-word { color: #7a4a00; }
+  .verdict-safe .verdict-word { color: #1b6e3a; }
+  .result ul { margin: 8px 0; padding-left: 22px; }
+  .result li { margin: 6px 0; }
+  .disclaimer { font-size: 15px; color: #444; margin: 12px 0 0; }
+  .privacy { font-size: 15px; color: #444; }
+  .hidden { display: none; }
+
+  /* Phone-call box */
+  .call-box {
+    background: #eef3fa;
+    border-left: 4px solid #143a6b;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 24px;
+  }
+  .call-box h2 { margin-top: 0; }
+  .call-box ul { margin: 8px 0 0; padding-left: 22px; }
+  .call-box li { margin: 8px 0; }
+
+  /* Notice cards (tab 2) */
+  .card {
+    background: #fff;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; }
+  .card ul { margin: 0; padding-left: 22px; }
+  .card li { margin: 4px 0; }
+  .notice-note {
+    background: #fff4e0;
+    border: 1px solid #8a5a00;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  footer { border-top: 1px solid #ccc; margin-top: 32px; padding-top: 16px; font-size: 16px; color: #333; }
+  @media (max-width: 480px) {
+    h1 { font-size: 24px; }
+    body { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Fraud Checker</h1>
+    <p class="subtitle">Is this a scam? Paste a message or link and check before you pay or click.</p>
+    <p class="free-note">Free. No sign-up. Nothing you paste leaves your phone.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="Tools">
+    <button id="tabBtn1" class="tab-btn active" type="button" aria-selected="true">Check a message or link</button>
+    <button id="tabBtn2" class="tab-btn" type="button" aria-selected="false">Explain a government notice</button>
+  </nav>
+
+  <!-- TAB 1 : fraud checker -->
+  <section id="tab1" class="tab-panel active" aria-labelledby="tabBtn1">
+    <label for="inputText">Paste the message, SMS, WhatsApp text or link here</label>
+    <textarea id="inputText" rows="6" placeholder="Example: Dear customer, your account will be blocked today. Verify now..."></textarea>
+    <div class="btn-row">
+      <button id="checkBtn" class="primary" type="button">Check</button>
+      <button id="clearBtn" class="secondary" type="button">Clear</button>
+    </div>
+
+    <div class="examples">
+      <p><strong>Try an example:</strong></p>
+      <div class="example-buttons">
+        <button type="button" data-example="scam1">Bank KYC scam</button>
+        <button type="button" data-example="scam2">Fake job offer</button>
+        <button type="button" data-example="scam3">Digital arrest call</button>
+        <button type="button" data-example="legit1">Bank alert (real)</button>
+        <button type="button" data-example="legit2">Delivery update (real)</button>
+        <button type="button" data-example="legit3">Doctor reminder (real)</button>
+      </div>
+      <p class="example-note">These are made-up samples to show how the checker works.</p>
+    </div>
+
+    <div id="result" class="result hidden" aria-live="polite"></div>
+
+    <p class="privacy">This check runs in your browser. Nothing you paste is sent to any server.</p>
+
+    <div class="call-box">
+      <h2>Got a phone call?</h2>
+      <p>If someone calls claiming to be family, police or a bank officer and asks for money:</p>
+      <ul>
+        <li>Hang up. A real bank or police officer will never keep you on a call and ask for money.</li>
+        <li>Call the person back on the number you already have saved — never the number that called you.</li>
+        <li>Use a family codeword if your family has one. If the caller does not know it, it is not them.</li>
+        <li>Never pay, share an OTP or share a PIN on the same call.</li>
+        <li>If money was already sent, call <strong>1930</strong> immediately, then file a complaint at <strong>cybercrime.gov.in</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAB 2 : government notice explainer -->
+  <section id="tab2" class="tab-panel" aria-labelledby="tabBtn2">
+    <label for="noticeText">Paste the government letter, circular or scheme page here</label>
+    <textarea id="noticeText" rows="8" placeholder="Paste the notice text here..."></textarea>
+    <div class="btn-row">
+      <button id="explainBtn" class="primary" type="button">Explain in simple words</button>
+      <button id="clearNoticeBtn" class="secondary" type="button">Clear</button>
+    </div>
+
+    <div id="noticeResult" class="hidden" aria-live="polite"></div>
+
+    <p class="privacy">This reading aid runs in your browser. Nothing you paste is sent to any server.</p>
+  </section>
+
+  <footer>
+    <p>Free tool. No account needed. If you lost money to fraud, call <strong>1930</strong> now.</p>
+  </footer>
+</main>
+
+<script>
+/*
+ * Fraud Checker — product #1 of the Web3User products list.
+ * Single file, no network calls, no storage, no tracking.
+ * All checks run in the browser on the text the user pastes.
+ */
+
+/* ---------- helpers ---------- */
+
+// Escape text before putting it into HTML, so pasted content can never run as code.
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Pull out anything that looks like a link, so link checks only run on real links
+// (a plain mention of "SBI" or "amazon" in text is not a warning sign).
+function linksIn(text) {
+  var m = text.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi);
+  return m || [];
+}
+
+/* ---------- Tab 1: rule-based verdict engine ---------- */
+
+// Each rule: points it adds, a plain-words label, and a test.
+// A rule counts once even if it matches several times in the same message.
+var RULES = [
+  {
+    id: 'lookalike',
+    points: 4,
+    label: 'The link looks like a real bank or company website, but the address is slightly changed.',
+    test: function (text) {
+      var links = linksIn(text);
+      return links.some(function (link) {
+        return /(paypa1|paypaI|sbi[-_]?bank|sbionline|hdfc[-_]?bank|icici[-_]?bank|axis[-_]?bank|kotak[-_]?bank|paytm[-_]?kyc|amazon[-_]?pay|flipkart[-_]?offer|govt[-_]?india|india[-_]?gov|incometax[-_]?india)/i.test(link)
+          || /[a-z0-9-]*(sbi|hdfc|icici|axis|kotak|paytm|phonepe|amazon|flipkart|aadhaar|incometax)[a-z0-9-]*\.(xyz|top|click|online|site|fun|icu|buzz|vip|live)\b/i.test(link);
+      });
+    }
+  },
+  {
+    id: 'shortener',
+    points: 2,
+    label: 'The link is shortened, so you cannot see where it really goes.',
+    test: function (text) {
+      return linksIn(text).some(function (link) {
+        return /\b(bit\.ly|tinyurl\.com|goo\.gl|t\.co|cutt\.ly|shorturl\.at|rebrand\.ly|is\.gd|shorte\.st|adf\.ly)\b/i.test(link);
+      });
+    }
+  },
+  {
+    id: 'rawip',
+    points: 3,
+    label: 'The link goes straight to a number address instead of a real website name.',
+    test: function (text) {
+      return linksIn(text).some(function (link) {
+        return /https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/i.test(link);
+      });
+    }
+  },
+  {
+    id: 'badtld',
+    points: 2,
+    label: 'The link ends in an ending often used by scam websites.',
+    test: function (text) {
+      return linksIn(text).some(function (link) {
+        return /\.(xyz|top|click|online|site|fun|icu|buzz|vip|live)(\/|$|\?|#)/i.test(link);
+      });
+    }
+  },
+  {
+    id: 'urgency',
+    points: 3,
+    label: 'It tries to rush you — blocked account, expired KYC, act now.',
+    test: function (text) {
+      return /(account (will be )?blocked|account (is )?suspended|kyc (has )?expired|kyc update|verify (now|immediately)|limited (time|seats|offer)|act (immediately|now)|within 24 hours|last chance|\burgent\b|immediately|hurry)/i.test(text);
+    }
+  },
+  {
+    id: 'otp',
+    points: 3,
+    label: 'It asks for an OTP, PIN, card number or bank details. A real bank never asks for these.',
+    test: function (text) {
+      return /(otp|one time password|cvv|card number|upi pin|share your otp|send (me |us )?(your )?otp|enter your (pin|otp)|bank details|account number|debit card|credit card)/i.test(text);
+    }
+  },
+  {
+    id: 'job',
+    points: 3,
+    label: 'It promises easy money — work from home, big income, guaranteed returns.',
+    test: function (text) {
+      return /(work from home|earn (₹|rs\.?|inr)?\s?[\d,]+|double your money|guaranteed returns|investment opportunity|part time job|earn money|daily income|no experience needed)/i.test(text);
+    }
+  },
+  {
+    id: 'arrest',
+    points: 3,
+    label: 'It pretends to be police or CBI and threatens arrest. This is the "digital arrest" scam.',
+    test: function (text) {
+      return /(digital arrest|cbi officer|\bpolice\b.{0,30}arrest|arrest warrant|money laundering|stay on (this |the )?video call|under arrest|your aadhaar.{0,30}(used|blocked|linked))/i.test(text);
+    }
+  },
+  {
+    id: 'courier',
+    points: 2,
+    label: 'It asks you to pay a fee or charge to receive a parcel or courier.',
+    test: function (text) {
+      return /(parcel|courier|package|shipment).{0,40}(pay|fee|charges|customs|delivery charge)|package held|parcel.{0,20}(held|stuck)|pay.{0,20}(customs|delivery fee)/i.test(text);
+    }
+  },
+  {
+    id: 'family',
+    points: 3,
+    label: 'Someone claims to be a relative in trouble and asks for money urgently. This is how cloned-voice scams work.',
+    test: function (text) {
+      return /(i am your (son|daughter|brother|sister|mother|father)|this is your (son|daughter)|i am in trouble|i had an accident|i lost my phone|send money (urgently|immediately|now|please)|need money urgently|i need (₹|rs\.?)\s?[\d,]+|i am stuck|help me.{0,20}money)/i.test(text);
+    }
+  },
+  {
+    id: 'hinglish',
+    points: 2,
+    label: 'It uses Hindi/Hinglish pressure words common in scam messages.',
+    test: function (text) {
+      return /(aapka account band|kyc update (karein|karo)|turant|jaldi (karein|karo)|paisa bhejo|aapko (arrest|giraftar)|aapka parcel|aapka kyc|band ho jayega|verify kijiye|aapki (aadhaar|pan))/i.test(text);
+    }
+  },
+  {
+    id: 'moneyask',
+    points: 2,
+    label: 'It asks you to send or pay money to someone.',
+    test: function (text) {
+      return /(send|pay|transfer|deposit).{0,25}(₹|rs\.?|inr)\s?[\d,]+/i.test(text);
+    }
+  }
+];
+
+// Score the text. DANGER at 6+, CAUTION at 3+, otherwise no strong warning signs.
+function analyseText(text) {
+  var found = [];
+  var score = 0;
+  for (var i = 0; i < RULES.length; i++) {
+    if (RULES[i].test(text)) {
+      score += RULES[i].points;
+      found.push(RULES[i].label);
+    }
+  }
+  var verdict = 'safe';
+  if (score >= 6) verdict = 'danger';
+  else if (score >= 3) verdict = 'caution';
+  return { score: score, verdict: verdict, flags: found };
+}
+
+/* ---------- Tab 1: examples (made-up samples) ---------- */
+
+var EXAMPLES = {
+  scam1: 'Dear Customer, your SBI account will be blocked today. Your KYC has expired. Verify now at http://sbi-bank-kyc.xyz/verify or your account will be suspended. Share your OTP to complete verification. Act immediately. — SBI',
+  scam2: 'Work from home! Earn ₹50,000 per month. Part time job, no experience needed. Daily income guaranteed. Limited seats! Apply now: http://bit.ly/earn-fast-2026',
+  scam3: 'Namaste, I am CBI Officer Sharma. Your Aadhaar has been used in money laundering. You are under digital arrest. Stay on this video call and do not disconnect. Pay ₹2,00,000 to clear your name or the police will arrest you. Share your bank details immediately.',
+  legit1: 'Your SBI account XX1234 has been debited ₹1,250 on 09 Dec 2026. Available balance ₹45,320. If this was not you, please call 1800 1234.',
+  legit2: 'Your Amazon order has been shipped and will arrive tomorrow by 8 PM. Track your package here: https://www.amazon.in/track. Thank you for shopping with us.',
+  legit3: 'Reminder: Your appointment with Dr. Mehta is tomorrow at 10:30 AM at City Clinic, Hyderabad. Please arrive 15 minutes early. To reschedule, call 98765 43210.'
+};
+
+/* ---------- Tab 1: render the verdict ---------- */
+
+function renderResult(r) {
+  var box = document.getElementById('result');
+  var cls, word, next;
+  if (r.verdict === 'danger') {
+    cls = 'verdict-danger';
+    word = 'DANGER';
+    next = 'Do not click any link and do not send money or share an OTP or PIN. If money has already left your account, call <strong>1930</strong> now, then file a complaint at <strong>cybercrime.gov.in</strong>, then tell your bank.';
+  } else if (r.verdict === 'caution') {
+    cls = 'verdict-caution';
+    word = 'CAUTION';
+    next = 'There are some warning signs. Do not share an OTP, PIN, card or bank details, and do not pay anything until you check with the real company or bank on their official number.';
+  } else {
+    cls = 'verdict-safe';
+    word = 'NO STRONG WARNING SIGNS';
+    next = 'Nothing in this message matches the common scam patterns we check. Stay careful anyway: never share an OTP or PIN with anyone.';
+  }
+  var html = '<p class="verdict-word">' + word + '</p>';
+  if (r.flags.length > 0) {
+    html += '<p><strong>Why:</strong></p><ul>';
+    for (var i = 0; i < r.flags.length; i++) {
+      html += '<li>' + escapeHtml(r.flags[i]) + '</li>';
+    }
+    html += '</ul>';
+  } else {
+    html += '<p>No warning signs found in this message.</p>';
+  }
+  html += '<p><strong>What to do:</strong> ' + next + '</p>';
+  html += '<p class="disclaimer">This is a second opinion, not proof. A clean result does not guarantee something is safe.</p>';
+  box.className = 'result ' + cls;
+  box.innerHTML = html;
+}
+
+/* ---------- Tab 2: pattern-based notice reading (no AI) ---------- */
+
+function extractNotice(text) {
+  var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); })
+    .filter(function (l) { return l.length > 15; });
+  var about = lines.slice(0, 2).join(' ');
+
+  var dateRe = /\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b|\b\d{1,2}(st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s*,?\s*\d{4}\b|\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(st|nd|rd|th)?,?\s+\d{4}\b/gi;
+  var dates = [];
+  var dm = text.match(dateRe);
+  if (dm) { dates = dm.filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+
+  var moneyRe = /(₹|Rs\.?|INR)\s?[\d,]+(\.\d{1,2})?|\b\d[\d,]*\s?rupees\b/gi;
+  var money = [];
+  var mm = text.match(moneyRe);
+  if (mm) { money = mm.filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+
+  var whoWords = ['student', 'farmer', 'women', 'woman', 'girl', 'senior citizen', 'elderly', 'unemployed', 'youth', 'child', 'children', 'widow', 'divyang'];
+  var lower = text.toLowerCase();
+  var who = whoWords.filter(function (w) { return lower.indexOf(w) !== -1; });
+
+  var sentences = text.split(/[.!?\n]+/).map(function (s) { return s.trim(); })
+    .filter(function (s) { return s.length > 3; });
+  var actions = sentences.filter(function (s) {
+    return /apply|submit|register|visit|contact|download|fill|enrol|enroll/i.test(s);
+  }).slice(0, 4);
+
+  return { about: about, dates: dates, money: money, who: who, actions: actions };
+}
+
+function renderNotice(n) {
+  var box = document.getElementById('noticeResult');
+  function card(title, inner) {
+    return '<div class="card"><h3>' + title + '</h3>' + inner + '</div>';
+  }
+  function listOrNotFound(items) {
+    if (!items || items.length === 0) return '<p>Not found in this notice.</p>';
+    var h = '<ul>';
+    for (var i = 0; i < items.length; i++) h += '<li>' + escapeHtml(items[i]) + '</li>';
+    return h + '</ul>';
+  }
+  var html = '';
+  html += card('What it is about', n.about ? '<p>' + escapeHtml(n.about) + '</p>' : '<p>Not found in this notice.</p>');
+  html += card('Last date / deadline', listOrNotFound(n.dates));
+  html += card('Money mentioned', listOrNotFound(n.money));
+  html += card('Who it is for', listOrNotFound(n.who));
+  html += card('What to do', listOrNotFound(n.actions));
+  html += '<div class="notice-note"><p><strong>Before you apply:</strong> apply only on an official <strong>.gov.in</strong> or <strong>.nic.in</strong> website. Check the address carefully — fake scheme websites copy the real design.</p>'
+    + '<p class="disclaimer">This is a simple reading aid. It does not replace the official notice. Full AI summary is coming in the next version.</p></div>';
+  box.className = '';
+  box.innerHTML = html;
+}
+
+/* ---------- wiring ---------- */
+
+function showTab(n) {
+  document.getElementById('tab1').classList.toggle('active', n === 1);
+  document.getElementById('tab2').classList.toggle('active', n === 2);
+  document.getElementById('tabBtn1').classList.toggle('active', n === 1);
+  document.getElementById('tabBtn2').classList.toggle('active', n === 2);
+  document.getElementById('tabBtn1').setAttribute('aria-selected', n === 1 ? 'true' : 'false');
+  document.getElementById('tabBtn2').setAttribute('aria-selected', n === 2 ? 'true' : 'false');
+}
+
+function runCheck() {
+  var text = document.getElementById('inputText').value;
+  var box = document.getElementById('result');
+  if (!text.trim()) {
+    box.className = 'result verdict-caution';
+    box.innerHTML = '<p><strong>Please paste a message or link first.</strong></p>';
+    return;
+  }
+  renderResult(analyseText(text));
+}
+
+function runExplain() {
+  var text = document.getElementById('noticeText').value;
+  var box = document.getElementById('noticeResult');
+  if (!text.trim()) {
+    box.className = 'notice-note';
+    box.innerHTML = '<p><strong>Please paste a government notice first.</strong></p>';
+    return;
+  }
+  renderNotice(extractNotice(text));
+}
+
+document.getElementById('tabBtn1').addEventListener('click', function () { showTab(1); });
+document.getElementById('tabBtn2').addEventListener('click', function () { showTab(2); });
+document.getElementById('checkBtn').addEventListener('click', runCheck);
+document.getElementById('clearBtn').addEventListener('click', function () {
+  document.getElementById('inputText').value = '';
+  document.getElementById('result').className = 'result hidden';
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('inputText').focus();
+});
+document.getElementById('explainBtn').addEventListener('click', runExplain);
+document.getElementById('clearNoticeBtn').addEventListener('click', function () {
+  document.getElementById('noticeText').value = '';
+  document.getElementById('noticeResult').className = 'hidden';
+  document.getElementById('noticeResult').innerHTML = '';
+  document.getElementById('noticeText').focus();
+});
+
+var exampleButtons = document.querySelectorAll('.example-buttons button');
+for (var i = 0; i < exampleButtons.length; i++) {
+  exampleButtons[i].addEventListener('click', function () {
+    var key = this.getAttribute('data-example');
+    document.getElementById('inputText').value = EXAMPLES[key];
+    runCheck();
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+}
+
+// Test hook (harmless in the browser): lets automated checks call the engine.
+window.__fraudChecker = { analyseText: analyseText, extractNotice: extractNotice, EXAMPLES: EXAMPLES };
+</script>
+</body>
+</html>

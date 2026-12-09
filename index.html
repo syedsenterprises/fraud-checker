@@ -1,531 +1,920 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Fraud Checker — paste a message or link and check if it is a scam, in plain words. Free, no sign-up, nothing leaves your phone.">
-<title>Fraud Checker — Is this a scam?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Fraud Checker — a free and open source tool to check scam messages, website links, phone calls and paper notices before you pay.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23238636'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Fraud Checker — Free &amp; Open Source</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  /* Mobile-first, light theme, high contrast. No external files. */
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    font-size: 18px;
-    line-height: 1.6;
-    color: #1c1c1c;
-    background: #f4f4f2;
+:root{
+  --bg:#f6f8fa; --surface:#ffffff; --surface2:#f6f8fa; --ink:#1f2328; --muted:#59636e;
+  --line:#d1d9e0; --navy:#0d1117; --navy2:#161b22; --blue:#0969da; --blue-soft:#ddf4ff;
+  --teal:#1a7f37; --teal-bright:#3fb950;
+  --danger:#b42318; --danger-bg:#fdf1f0; --danger-line:#e5aca6;
+  --warn:#8a5608; --warn-bg:#fdf6e0; --warn-line:#dec27e;
+  --ok:#116b41; --ok-bg:#ecf6f0; --ok-line:#9ccdb0;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117; --surface:#161b22; --surface2:#0d1117; --ink:#f0f6fc; --muted:#9198a1;
+    --line:#3d444d; --blue:#4493f8; --blue-soft:#12233f; --teal:#3fb950;
+    --danger:#ffa49b; --danger-bg:#331714; --danger-line:#7a2d26;
+    --warn:#ffd48a; --warn-bg:#332a19; --warn-line:#735a2b;
+    --ok:#7ce38b; --ok-bg:#12301f; --ok-line:#2e6244;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; }
-  header { background: #143a6b; color: #fff; }
-  header .wrap { padding-top: 24px; padding-bottom: 24px; }
-  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
-  .subtitle { margin: 0 0 8px; font-size: 18px; }
-  .free-note { margin: 0; font-size: 16px; opacity: 0.9; }
-  h2 { font-size: 21px; margin: 24px 0 8px; }
-  label { display: block; font-weight: 700; margin: 16px 0 8px; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,textarea,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+svg{display:block}
+h1,h2,h3,h4,.brand,.choice b,.bigbtn,.yesno button,.listen{font-family:"IBM Plex Sans",system-ui,sans-serif}
 
-  /* Tabs */
-  .tabs { display: flex; gap: 8px; margin: 16px 0 0; }
-  .tab-btn {
-    flex: 1;
-    padding: 14px 8px;
-    font-size: 17px;
-    font-weight: 700;
-    border: 2px solid #143a6b;
-    border-radius: 8px;
-    background: #fff;
-    color: #143a6b;
-    cursor: pointer;
-  }
-  .tab-btn.active { background: #143a6b; color: #fff; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+/* ===== Fraud Checker — free & open source =====
+   Plain, serious, easy to read. Every check ends in one clear answer:
+   STOP, WAIT, or OK. */
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.topbar{background:var(--navy);color:#f0f6fc;border-bottom:1px solid #30363d;
+  background-image:radial-gradient(circle,#21262d 1.2px,transparent 1.3px);background-size:26px 26px}
+.topbar-in{max-width:920px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#f0f6fc}
+.brand .mark{flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:#238636;color:#fff;display:grid;place-items:center}
+.brand .mark svg{width:24px;height:24px}
+.brand .wm{font-weight:700;font-size:1.22rem;letter-spacing:.01em;line-height:1.05}
+.brand .wm small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.68rem;letter-spacing:.14em;color:#9198a1;text-transform:uppercase;margin-top:3px}
+.badges{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.badges span{font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:.92rem;
+  padding:8px 14px;border-radius:999px;border:1px solid #3d444d;color:#c9d1d9;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.badges svg{width:16px;height:16px;color:var(--teal-bright)}
+.badges .free{background:var(--teal-bright);border-color:var(--teal-bright);color:#04160a;font-weight:700}
+.badges .free svg{color:#04160a}
+@media(max-width:640px){
+  .badges{margin-left:0;width:100%}
+  .badges span{font-size:.84rem;padding:7px 11px}
+}
 
-  textarea {
-    width: 100%;
-    font-size: 17px;
-    line-height: 1.5;
-    padding: 12px;
-    border: 2px solid #777;
-    border-radius: 8px;
-    background: #fff;
-    color: #1c1c1c;
-  }
-  .btn-row { display: flex; gap: 12px; margin-top: 12px; }
-  button.primary, button.secondary {
-    min-height: 52px;
-    padding: 12px 26px;
-    font-size: 18px;
-    font-weight: 700;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  button.primary { background: #1455d9; color: #fff; border: none; flex: 1; }
-  button.secondary { background: #fff; color: #1c1c1c; border: 2px solid #555; }
-  button:focus-visible, textarea:focus-visible, .tab-btn:focus-visible, .example-buttons button:focus-visible {
-    outline: 3px solid #ffbf47;
-    outline-offset: 2px;
-  }
+.wrap{max-width:920px;margin:0 auto;padding:22px 16px 48px}
 
-  /* Examples */
-  .examples { margin-top: 20px; }
-  .examples p { margin: 0 0 8px; }
-  .example-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .example-buttons button {
-    padding: 10px 14px;
-    font-size: 15px;
-    font-weight: 600;
-    border-radius: 20px;
-    border: 2px solid #1455d9;
-    background: #fff;
-    color: #1455d9;
-    cursor: pointer;
-  }
-  .example-note { font-size: 15px; color: #444; margin-top: 8px; }
+/* hero: product console, not a paragraph */
+.hero{background:var(--navy);color:#f0f6fc;border-radius:14px;padding:28px;margin-bottom:16px;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;overflow:hidden;position:relative;
+  background-image:radial-gradient(circle,#21262d 1.2px,transparent 1.3px);background-size:26px 26px}
+.hero .prod{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.hero .prod .mark{flex:0 0 52px;width:52px;height:52px;border-radius:13px;background:#238636;color:#fff;display:grid;place-items:center}
+.hero .prod .mark svg{width:31px;height:31px}
+.hero .prod b{font-family:"IBM Plex Sans",sans-serif;font-size:1.15rem;display:block;line-height:1.15}
+.hero .prod span{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--teal-bright)}
+.hero h1{font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.08;margin:0;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--teal-bright)}
+.hero p{margin:12px 0 0;color:#b6bfc9;font-size:1.08rem;max-width:34em}
+.decisions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.decisions span{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.82rem;letter-spacing:.06em;
+  padding:8px 13px;border-radius:8px;border:1px solid;display:inline-flex;align-items:center;gap:8px}
+.decisions i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.decisions .d-stop{color:#ffa49b;border-color:#7a2d26;background:#2a130f}
+.decisions .d-wait{color:#ffd48a;border-color:#735a2b;background:#2a2110}
+.decisions .d-ok{color:#7ce38b;border-color:#2e6244;background:#0f2a1a}
 
-  /* Verdict box */
-  .result { border-radius: 10px; padding: 18px; margin-top: 20px; border: 2px solid; }
-  .verdict-danger { background: #fdecea; border-color: #b00020; }
-  .verdict-caution { background: #fff4e0; border-color: #8a5a00; }
-  .verdict-safe { background: #e8f5ec; border-color: #1b6e3a; }
-  .verdict-word { font-size: 26px; font-weight: 800; margin: 0 0 8px; }
-  .verdict-danger .verdict-word { color: #b00020; }
-  .verdict-caution .verdict-word { color: #7a4a00; }
-  .verdict-safe .verdict-word { color: #1b6e3a; }
-  .result ul { margin: 8px 0; padding-left: 22px; }
-  .result li { margin: 6px 0; }
-  .disclaimer { font-size: 15px; color: #444; margin: 12px 0 0; }
-  .privacy { font-size: 15px; color: #444; }
-  .hidden { display: none; }
+/* scan visual: a scam message being checked */
+.scan{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px;position:relative}
+.scan .from{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.scan .from .av{width:36px;height:36px;border-radius:50%;background:#21262d;color:#9198a1;display:grid;place-items:center;font-family:"IBM Plex Sans",sans-serif;font-weight:700}
+.scan .from b{font-family:"IBM Plex Sans",sans-serif;font-size:.98rem;display:block;line-height:1.2}
+.scan .from span{color:#9198a1;font-size:.85rem}
+.scan .bubble{background:#21262d;border:1px solid #30363d;border-radius:4px 12px 12px 12px;padding:13px 15px;color:#e6edf3;font-size:.99rem;line-height:1.45;position:relative;overflow:hidden}
+.scan .bubble mark{background:#5a1d16;color:#ffa49b;border-radius:4px;padding:0 4px;font-weight:700}
+.scan .beam{position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(63,185,80,.20),rgba(63,185,80,.50));
+  border-bottom:2px solid var(--teal-bright);animation:scanmove 3.2s ease-in-out infinite alternate}
+@keyframes scanmove{from{transform:translateY(-36px)}to{transform:translateY(150px)}}
+@media (prefers-reduced-motion:reduce){.scan .beam{animation:none;transform:translateY(56px)}}
+.scan .stamp{margin-top:14px;display:flex;align-items:center;gap:12px;background:#331714;border:1px solid #7a2d26;border-radius:10px;padding:12px 15px}
+.scan .stamp .mark{flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:#238636;color:#fff;display:grid;place-items:center}
+.scan .stamp .mark svg{width:21px;height:21px}
+.scan .stamp b{font-family:"IBM Plex Sans",sans-serif;font-size:1.15rem;color:#ffa49b;line-height:1.15;display:block}
+.scan .stamp span{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;color:#d8a49d;text-transform:uppercase}
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr;padding:22px 20px;gap:20px}
+  .scan{max-width:430px}
+}
 
-  /* Phone-call box */
-  .call-box {
-    background: #eef3fa;
-    border-left: 4px solid #143a6b;
-    border-radius: 8px;
-    padding: 16px;
-    margin-top: 24px;
-  }
-  .call-box h2 { margin-top: 0; }
-  .call-box ul { margin: 8px 0 0; padding-left: 22px; }
-  .call-box li { margin: 8px 0; }
+/* emergency */
+.emergency{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--danger-bg);border:1px solid var(--danger-line);border-radius:8px;padding:14px 16px;margin-bottom:18px}
+.emergency .txt{font-family:"IBM Plex Sans",sans-serif;font-weight:700;font-size:1.12rem;line-height:1.25;color:var(--danger)}
+.emergency .txt small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:.95rem;color:var(--ink)}
+.emergency a{margin-left:auto;background:#b42318;color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem;border-radius:8px;padding:12px 22px;min-height:56px;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+@media(max-width:560px){.emergency a{margin-left:0;width:100%;justify-content:center}}
 
-  /* Notice cards (tab 2) */
-  .card {
-    background: #fff;
-    border: 1px solid #bbb;
-    border-radius: 8px;
-    padding: 14px;
-    margin-top: 12px;
-  }
-  .card h3 { margin: 0 0 6px; font-size: 18px; }
-  .card p { margin: 0; }
-  .card ul { margin: 0; padding-left: 22px; }
-  .card li { margin: 4px 0; }
-  .notice-note {
-    background: #fff4e0;
-    border: 1px solid #8a5a00;
-    border-radius: 8px;
-    padding: 14px;
-    margin-top: 12px;
-  }
+/* choices: segmented control */
+.choices{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.choice{border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;text-align:center}
+.choice:first-child{border-left:0}
+.choice .ic{color:var(--teal-bright);background:var(--navy2);width:52px;height:52px;border-radius:13px;display:grid;place-items:center}
+.choice .ic svg{width:27px;height:27px}
+.choice b{font-size:1.1rem;line-height:1.15}
+.choice span{color:var(--muted);font-size:.9rem;line-height:1.25}
+.choice[aria-selected="true"]{background:var(--navy2);color:#f0f6fc;box-shadow:inset 0 -3px 0 var(--teal-bright)}
+.choice[aria-selected="true"] .ic{color:var(--teal-bright);border:1.5px solid var(--teal-bright);background:#21262d}
+.choice[aria-selected="true"] span{color:#9198a1}
+@media(max-width:560px){
+  .choices{grid-template-columns:1fr 1fr}
+  .choice:nth-child(odd){border-left:0}
+  .choice:nth-child(n+3){border-top:1px solid var(--line)}
+  .choice{min-height:96px;padding:13px 4px}
+  .choice b{font-size:1rem}
+  .choice span{font-size:.8rem}
+}
 
-  footer { border-top: 1px solid #ccc; margin-top: 32px; padding-top: 16px; font-size: 16px; color: #333; }
-  @media (max-width: 480px) {
-    h1 { font-size: 24px; }
-    body { font-size: 17px; }
-  }
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px 20px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.step .n{flex:0 0 32px;width:32px;height:32px;border-radius:6px;background:var(--navy2);color:var(--teal-bright);font-family:"IBM Plex Sans",sans-serif;font-weight:700;font-size:1rem;display:grid;place-items:center}
+.step h2{font-size:1.3rem;margin:0;line-height:1.2}
+.step p{margin:2px 0 0;color:var(--muted);font-size:1rem}
+
+.bigbtn{width:100%;min-height:64px;border-radius:8px;border:1px solid transparent;font-weight:700;font-size:1.2rem;display:flex;align-items:center;justify-content:center;gap:11px;padding:12px 18px}
+.bigbtn.blue{background:var(--surface);border-color:var(--blue);color:var(--blue)}
+.bigbtn.green{background:var(--navy2);color:#fff;box-shadow:inset 0 -3px 0 var(--teal-bright)}
+.bigbtn:active{transform:translateY(1px)}
+textarea{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);padding:14px;font-size:1.05rem;line-height:1.5;margin:14px 0}
+textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.urlinput{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);padding:14px;font-size:1.05rem;margin:14px 0;overflow-wrap:anywhere}
+.urlinput:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.note{color:var(--muted);font-size:.97rem;margin:12px 2px 0}
+.status{font-weight:700;color:var(--warn);min-height:1.4em;margin:8px 2px 0}
+.smallrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;padding:10px 18px;min-height:50px;display:inline-flex;align-items:center;gap:8px;font-size:1rem}
+
+.examples{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.examples p{margin:0 0 10px;font-weight:700;color:var(--muted)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:13px 14px;font-weight:700;font-size:1rem;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left}
+.chip .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%}
+.chip .dot.bad{background:var(--danger)} .chip .dot.good{background:var(--ok)}
+@media(max-width:560px){.chips{grid-template-columns:1fr}}
+
+/* verdict */
+.verdict{border-radius:8px;padding:22px 20px;border:1px solid;border-top:5px solid;margin-bottom:16px;display:grid;grid-template-columns:54px 1fr;column-gap:16px;align-items:center}
+.verdict.danger{background:var(--danger-bg);border-color:var(--danger-line);border-top-color:#b42318}
+.verdict.caution{background:var(--warn-bg);border-color:var(--warn-line);border-top-color:#c07f10}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok-line);border-top-color:#116b41}
+.verdict .badge{width:54px;height:54px;border-radius:8px;grid-row:span 2;display:grid;place-items:center;color:#fff}
+.verdict .badge svg{width:30px;height:30px}
+.verdict.danger .badge{background:#b42318} .verdict.caution .badge{background:#a86a08} .verdict.ok .badge{background:#116b41}
+.verdict h3{font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.15;margin:0}
+.verdict.danger h3{color:var(--danger)} .verdict.caution h3{color:var(--warn)} .verdict.ok h3{color:var(--ok)}
+.verdict p{margin:4px 0 0;font-size:1.1rem;font-weight:700}
+.listen{grid-column:1/-1;justify-self:start;margin-top:18px;background:var(--navy2);color:#fff;border:0;border-radius:8px;min-height:56px;padding:11px 24px;font-weight:700;font-size:1.08rem;display:inline-flex;align-items:center;gap:10px}
+
+.do h4,.why h4{font-size:1.18rem;margin:0 0 10px}
+.do ol{margin:0;padding:0;list-style:none;counter-reset:do}
+.do li{counter-increment:do;display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:1.08rem;font-weight:700}
+.do li::before{content:counter(do);flex:0 0 30px;height:30px;border-radius:6px;background:var(--blue-soft);color:var(--blue);font-family:"IBM Plex Sans",sans-serif;font-weight:700;display:grid;place-items:center}
+.why{margin-top:20px}
+.why ul{margin:0;padding:0;list-style:none}
+.why li{display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.why .wic{flex:0 0 38px;width:38px;height:38px;border-radius:6px;display:grid;place-items:center}
+.why .wic.bad{background:var(--danger-bg);color:var(--danger)}
+.why .wic.good{background:var(--ok-bg);color:var(--ok)}
+.why b{display:block;font-size:1.06rem;line-height:1.3}
+.why span{color:var(--muted);font-size:.98rem}
+.why code{display:block;margin-top:5px;font-size:.85rem;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;overflow-wrap:anywhere;color:var(--muted)}
+.copy-msg{font-weight:700;color:var(--ok)}
+
+/* safety rules */
+.rules{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.rules h2{font-size:1.05rem;margin:0;padding:14px 18px 4px}
+.rule{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--line)}
+.rule .ic{flex:0 0 40px;width:40px;height:40px;border-radius:6px;display:grid;place-items:center;background:var(--danger-bg);color:var(--danger)}
+.rule .ic svg{width:22px;height:22px}
+.rule b{font-family:"IBM Plex Sans",sans-serif;font-size:1.05rem}
+
+/* call flow */
+.dots{display:flex;gap:8px;margin:2px 0 20px}
+.dots i{width:34px;height:5px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--teal)}
+.call-ic{width:60px;height:60px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;margin:0 0 16px}
+.call-ic svg{width:30px;height:30px}
+.call-q{font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:clamp(1.3rem,5vw,1.65rem);line-height:1.3;margin:0 0 24px}
+.yesno{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yesno button{min-height:72px;border-radius:8px;border:0;font-weight:700;font-size:1.35rem;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff}
+.yesno .yes{background:#b42318}.yesno .no{background:#116b41}
+.codeword{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.codeword .ic{flex:0 0 44px;width:44px;height:44px;border-radius:6px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.codeword b{font-family:"IBM Plex Sans",sans-serif;font-size:1.1rem;display:block}
+.codeword p{margin:3px 0 0;color:var(--muted)}
+
+/* notice result */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.fact{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:16px}
+.fact .ic{color:var(--blue);margin-bottom:6px}
+.fact b{font-family:"IBM Plex Sans",sans-serif;font-size:1.2rem;display:block;overflow-wrap:anywhere}
+.fact span{color:var(--muted);font-size:.92rem}
+.notice-type .pill{display:inline-block;background:var(--blue-soft);color:var(--blue);font-family:"IBM Plex Sans",sans-serif;font-weight:700;border-radius:6px;padding:6px 14px;font-size:1.05rem}
+.notice-type p{font-size:1.1rem;margin:12px 0 0}
+/* free & open source */
+.oss{background:var(--navy);color:#f0f6fc;border-radius:14px;padding:24px;margin:26px 0 16px;
+  background-image:radial-gradient(circle,#21262d 1.2px,transparent 1.3px);background-size:26px 26px}
+.oss-head{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.oss-head .mark{flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:#238636;color:#fff;display:grid;place-items:center}
+.oss-head .mark svg{width:27px;height:27px}
+.oss-head b{font-family:"IBM Plex Sans",sans-serif;font-size:1.25rem;display:block;line-height:1.15}
+.oss-head span{color:#9198a1;font-size:.97rem}
+.oss-row{display:flex;align-items:center;gap:15px;padding:16px 6px;border-top:1px solid #30363d;color:#f0f6fc}
+.oss-row .ic{flex:0 0 50px;width:50px;height:50px;border-radius:12px;background:#161b22;border:1px solid #30363d;color:var(--teal-bright);display:grid;place-items:center}
+.oss-row .ic svg{width:26px;height:26px}
+.oss-row b{font-family:"IBM Plex Sans",sans-serif;font-size:1.1rem;display:block;line-height:1.2}
+.oss-row p{margin:2px 0 0;color:#9198a1;font-size:.97rem}
+.oss-row .tag{margin-left:auto;flex:0 0 auto;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border-radius:999px;border:1px solid #3d444d;color:#9198a1;white-space:nowrap}
+.oss-row.here .tag{background:var(--teal-bright);border-color:var(--teal-bright);color:#04160a}
+@media(max-width:560px){.oss{padding:20px 16px}.oss-row .tag{display:none}.oss-row.here .tag{display:block}}
+
+footer{color:var(--muted);font-size:.97rem;padding:6px 2px}
+footer strong{color:var(--ink)}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Fraud Checker</h1>
-    <p class="subtitle">Is this a scam? Paste a message or link and check before you pay or click.</p>
-    <p class="free-note">Free. No sign-up. Nothing you paste leaves your phone.</p>
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 11.8l2.1 2.1L15.4 9.6"/></svg></span>
+      <span class="wm">Fraud Checker<small>Free · Open source</small></span>
+    </span>
+    <div class="badges" aria-label="Free and open source">
+      <span class="free"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 3.7-3.5 6.9-8.5 10.9z"/></svg>Free for everyone</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>Open source</span>
+    </div>
   </div>
 </header>
-
 <main class="wrap">
-  <nav class="tabs" aria-label="Tools">
-    <button id="tabBtn1" class="tab-btn active" type="button" aria-selected="true">Check a message or link</button>
-    <button id="tabBtn2" class="tab-btn" type="button" aria-selected="false">Explain a government notice</button>
-  </nav>
 
-  <!-- TAB 1 : fraud checker -->
-  <section id="tab1" class="tab-panel active" aria-labelledby="tabBtn1">
-    <label for="inputText">Paste the message, SMS, WhatsApp text or link here</label>
-    <textarea id="inputText" rows="6" placeholder="Example: Dear customer, your account will be blocked today. Verify now..."></textarea>
-    <div class="btn-row">
-      <button id="checkBtn" class="primary" type="button">Check</button>
-      <button id="clearBtn" class="secondary" type="button">Clear</button>
-    </div>
-
-    <div class="examples">
-      <p><strong>Try an example:</strong></p>
-      <div class="example-buttons">
-        <button type="button" data-example="scam1">Bank KYC scam</button>
-        <button type="button" data-example="scam2">Fake job offer</button>
-        <button type="button" data-example="scam3">Digital arrest call</button>
-        <button type="button" data-example="legit1">Bank alert (real)</button>
-        <button type="button" data-example="legit2">Delivery update (real)</button>
-        <button type="button" data-example="legit3">Doctor reminder (real)</button>
+  <section class="hero">
+    <div>
+      <div class="prod">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 11.8l2.1 2.1L15.4 9.6"/></svg></span>
+        <div><span>Free · Open source</span><b>Fraud Checker</b></div>
       </div>
-      <p class="example-note">These are made-up samples to show how the checker works.</p>
+      <h1>Check before<br>you <em>pay.</em></h1>
+      <p>Free for everyone, and open source. Paste a message or website link, check a phone call, or read a paper notice in simple words. You get one clear answer — before money moves.</p>
+      <div class="decisions" aria-label="Three possible answers">
+        <span class="d-stop"><i></i>STOP</span>
+        <span class="d-wait"><i></i>WAIT</span>
+        <span class="d-ok"><i></i>LOOKS OK</span>
+      </div>
     </div>
-
-    <div id="result" class="result hidden" aria-live="polite"></div>
-
-    <p class="privacy">This check runs in your browser. Nothing you paste is sent to any server.</p>
-
-    <div class="call-box">
-      <h2>Got a phone call?</h2>
-      <p>If someone calls claiming to be family, police or a bank officer and asks for money:</p>
-      <ul>
-        <li>Hang up. A real bank or police officer will never keep you on a call and ask for money.</li>
-        <li>Call the person back on the number you already have saved — never the number that called you.</li>
-        <li>Use a family codeword if your family has one. If the caller does not know it, it is not them.</li>
-        <li>Never pay, share an OTP or share a PIN on the same call.</li>
-        <li>If money was already sent, call <strong>1930</strong> immediately, then file a complaint at <strong>cybercrime.gov.in</strong>.</li>
-      </ul>
+    <div class="scan" aria-hidden="true">
+      <div class="from"><span class="av">?</span><div><b>Unknown number</b><span>Message · just now</span></div></div>
+      <div class="bubble">
+        <div class="beam"></div>
+        Your account will be blocked today. Update KYC now and <mark>share the OTP</mark> to verify.
+      </div>
+      <div class="stamp">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 11.8l2.1 2.1L15.4 9.6"/></svg></span>
+        <div><span>Check result</span><b>STOP</b></div>
+      </div>
     </div>
   </section>
 
-  <!-- TAB 2 : government notice explainer -->
-  <section id="tab2" class="tab-panel" aria-labelledby="tabBtn2">
-    <label for="noticeText">Paste the government letter, circular or scheme page here</label>
-    <textarea id="noticeText" rows="8" placeholder="Paste the notice text here..."></textarea>
-    <div class="btn-row">
-      <button id="explainBtn" class="primary" type="button">Explain in simple words</button>
-      <button id="clearNoticeBtn" class="secondary" type="button">Clear</button>
+  <div class="emergency">
+    <div class="txt">Money already gone?<small>Call fast. First hour matters most.</small></div>
+    <a href="tel:1930"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>Call 1930</a>
+  </div>
+
+  <div class="choices" role="tablist" aria-label="What do you want to check?">
+    <button class="choice c-msg" role="tab" id="tab-message" aria-selected="true" aria-controls="panel-message">
+      <span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+      <b>Message</b><span>SMS, WhatsApp</span>
+    </button>
+    <button class="choice c-url" role="tab" id="tab-url" aria-selected="false" aria-controls="panel-url">
+      <span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span>
+      <b>Website link</b><span>Card offer, login page</span>
+    </button>
+    <button class="choice c-call" role="tab" id="tab-call" aria-selected="false" aria-controls="panel-call">
+      <span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></span>
+      <b>Phone call</b><span>Someone called you</span>
+    </button>
+    <button class="choice c-note" role="tab" id="tab-notice" aria-selected="false" aria-controls="panel-notice">
+      <span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></span>
+      <b>Paper notice</b><span>Court, tax, challan</span>
+    </button>
+  </div>
+
+  <!-- MESSAGE -->
+  <section class="panel active" id="panel-message" role="tabpanel" aria-labelledby="tab-message">
+    <div class="card">
+      <div class="step"><span class="n">1</span><div><h2>Copy the message</h2><p>Press and hold the message. Tap Copy. A UPI ID also works.</p></div></div>
+      <button class="bigbtn blue" id="pasteBtn" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        Paste it here
+      </button>
+      <label for="msg" style="position:absolute;left:-9999px">Message text</label>
+      <textarea id="msg" placeholder="Message will come here…" autocomplete="off"></textarea>
+      <div class="step"><span class="n">2</span><div><h2>Tap Check</h2></div></div>
+      <button class="bigbtn green" id="checkBtn" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Check
+      </button>
+      <p class="status" id="pasteMsg" role="status"></p>
+      <div class="smallrow">
+        <button class="btn" id="clearBtn" type="button">Clear</button>
+      </div>
+      <div class="examples">
+        <p>No message? Tap one to try:</p>
+        <div class="chips">
+          <button class="chip" type="button" data-example="kyc"><span class="dot bad"></span>Bank KYC scam</button>
+          <button class="chip" type="button" data-example="parcel"><span class="dot bad"></span>Parcel fee trap</button>
+          <button class="chip" type="button" data-example="prize"><span class="dot bad"></span>Prize scam</button>
+          <button class="chip" type="button" data-example="arrest"><span class="dot bad"></span>Digital arrest scam</button>
+          <button class="chip" type="button" data-example="upi"><span class="dot bad"></span>UPI payment trap</button>
+          <button class="chip" type="button" data-example="otp"><span class="dot good"></span>Real OTP message</button>
+          <button class="chip" type="button" data-example="delivery"><span class="dot good"></span>Real delivery</button>
+          <button class="chip" type="button" data-example="bill"><span class="dot good"></span>Real bill</button>
+        </div>
+      </div>
     </div>
+    <div id="resultOut" aria-live="polite"></div>
+  </section>
 
-    <div id="noticeResult" class="hidden" aria-live="polite"></div>
+  <!-- WEBSITE LINK -->
+  <section class="panel" id="panel-url" role="tabpanel" aria-labelledby="tab-url">
+    <div class="card">
+      <div class="step"><span class="n">1</span><div><h2>Copy the website link</h2><p>Credit card offer, bank login, payment page.</p></div></div>
+      <button class="bigbtn blue" id="urlPasteBtn" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        Paste link here
+      </button>
+      <label for="urlInput" style="position:absolute;left:-9999px">Website link</label>
+      <input class="urlinput" id="urlInput" type="text" inputmode="url" placeholder="Link will come here…" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div class="step"><span class="n">2</span><div><h2>Tap Check link</h2></div></div>
+      <button class="bigbtn green" id="urlCheckBtn" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Check link
+      </button>
+      <p class="status" id="urlPasteMsg" role="status"></p>
+      <p class="note">This checks the link name only. It does not open the site.</p>
+      <div class="smallrow">
+        <button class="btn" id="urlClearBtn" type="button">Clear</button>
+      </div>
+      <div class="examples">
+        <p>No link? Tap one to try:</p>
+        <div class="chips">
+          <button class="chip" type="button" data-url-example="fakecard"><span class="dot bad"></span>Fake credit card site</button>
+          <button class="chip" type="button" data-url-example="fakebank"><span class="dot bad"></span>Fake bank login</button>
+          <button class="chip" type="button" data-url-example="shortlink"><span class="dot bad"></span>Hidden short link</button>
+          <button class="chip" type="button" data-url-example="realbank"><span class="dot good"></span>Real bank card page</button>
+          <button class="chip" type="button" data-url-example="realgov"><span class="dot good"></span>Real government site</button>
+          <button class="chip" type="button" data-url-example="realshop"><span class="dot good"></span>Real shopping site</button>
+        </div>
+      </div>
+    </div>
+    <div id="urlResultOut" aria-live="polite"></div>
+  </section>
 
-    <p class="privacy">This reading aid runs in your browser. Nothing you paste is sent to any server.</p>
+  <!-- CALL -->
+  <section class="panel" id="panel-call" role="tabpanel" aria-labelledby="tab-call">
+    <div class="card" id="callCard"></div>
+    <div id="callResult" aria-live="polite"></div>
+    <div class="codeword">
+      <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <div>
+        <b>Family secret word</b>
+        <p>Pick one secret word with family. Caller asks money? Ask the word first. No word, no money.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTICE -->
+  <section class="panel" id="panel-notice" role="tabpanel" aria-labelledby="tab-notice">
+    <div class="card">
+      <div class="step"><span class="n">1</span><div><h2>Paste the notice</h2><p>Court, tax, challan, police, bank.</p></div></div>
+      <label for="notice" style="position:absolute;left:-9999px">Notice text</label>
+      <textarea id="notice" placeholder="Notice words will come here…" autocomplete="off"></textarea>
+      <div class="step"><span class="n">2</span><div><h2>Tap Explain</h2></div></div>
+      <button class="bigbtn green" id="noticeBtn" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        Explain in simple words
+      </button>
+      <div class="smallrow">
+        <button class="btn" id="noticeExample" type="button">Try example</button>
+        <button class="btn" id="noticeClear" type="button">Clear</button>
+      </div>
+    </div>
+    <div id="noticeOut" aria-live="polite"></div>
+  </section>
+
+  <!-- golden rules -->
+  <section class="rules" aria-label="Four safety rules">
+    <h2>Four safety rules</h2>
+    <div class="rule">
+      <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M4 4l16 16"/></svg></span>
+      <b>Never tell OTP or PIN</b>
+    </div>
+    <div class="rule">
+      <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg></span>
+      <b>Never pay to get a prize</b>
+    </div>
+    <div class="rule">
+      <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M4 4l16 16"/></svg></span>
+      <b>Never pay fee first for a credit card</b>
+    </div>
+    <div class="rule">
+      <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></span>
+      <b>Call bank yourself</b>
+    </div>
+  </section>
+
+  <section class="oss" aria-label="Free and open source">
+    <div class="oss-head">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 11.8l2.1 2.1L15.4 9.6"/></svg></span>
+      <div><b>Free &amp; open source</b><span>Made to share. No price, no sign-up.</span></div>
+    </div>
+    <div class="oss-row here">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 3.7-3.5 6.9-8.5 10.9z"/></svg></span>
+      <div><b>Free for everyone</b><p>Use it, share it with family. It will stay free.</p></div>
+      <span class="tag">Free</span>
+    </div>
+    <div class="oss-row">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></span>
+      <div><b>Open source on GitHub</b><p>The code is open. Anyone can read it, check it, improve it.</p></div>
+      <span class="tag">Open source</span>
+    </div>
+    <div class="oss-row">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <div><b>Checks stay on your phone</b><p>What you paste is checked here. It is not sent anywhere.</p></div>
+      <span class="tag">Private</span>
+    </div>
   </section>
 
   <footer>
-    <p>Free tool. No account needed. If you lost money to fraud, call <strong>1930</strong> now.</p>
+    <p><strong>Fraud Checker is free and open source.</strong> Share it with anyone who needs it.<br>
+    <strong>Not 100% proof.</strong> Money involved? Always ask bank or family first.<br>
+    Report fraud: <a href="tel:1930"><strong>1930</strong></a> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a></p>
   </footer>
 </main>
 
 <script>
-/*
- * Fraud Checker — product #1 of the Web3User products list.
- * Single file, no network calls, no storage, no tracking.
- * All checks run in the browser on the text the user pastes.
- */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
-/* ---------- helpers ---------- */
-
-// Escape text before putting it into HTML, so pasted content can never run as code.
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-// Pull out anything that looks like a link, so link checks only run on real links
-// (a plain mention of "SBI" or "amazon" in text is not a warning sign).
-function linksIn(text) {
-  var m = text.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi);
-  return m || [];
-}
-
-/* ---------- Tab 1: rule-based verdict engine ---------- */
-
-// Each rule: points it adds, a plain-words label, and a test.
-// A rule counts once even if it matches several times in the same message.
-var RULES = [
-  {
-    id: 'lookalike',
-    points: 4,
-    label: 'The link looks like a real bank or company website, but the address is slightly changed.',
-    test: function (text) {
-      var links = linksIn(text);
-      return links.some(function (link) {
-        return /(paypa1|paypaI|sbi[-_]?bank|sbionline|hdfc[-_]?bank|icici[-_]?bank|axis[-_]?bank|kotak[-_]?bank|paytm[-_]?kyc|amazon[-_]?pay|flipkart[-_]?offer|govt[-_]?india|india[-_]?gov|incometax[-_]?india)/i.test(link)
-          || /[a-z0-9-]*(sbi|hdfc|icici|axis|kotak|paytm|phonepe|amazon|flipkart|aadhaar|incometax)[a-z0-9-]*\.(xyz|top|click|online|site|fun|icu|buzz|vip|live)\b/i.test(link);
-      });
-    }
-  },
-  {
-    id: 'shortener',
-    points: 2,
-    label: 'The link is shortened, so you cannot see where it really goes.',
-    test: function (text) {
-      return linksIn(text).some(function (link) {
-        return /\b(bit\.ly|tinyurl\.com|goo\.gl|t\.co|cutt\.ly|shorturl\.at|rebrand\.ly|is\.gd|shorte\.st|adf\.ly)\b/i.test(link);
-      });
-    }
-  },
-  {
-    id: 'rawip',
-    points: 3,
-    label: 'The link goes straight to a number address instead of a real website name.',
-    test: function (text) {
-      return linksIn(text).some(function (link) {
-        return /https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/i.test(link);
-      });
-    }
-  },
-  {
-    id: 'badtld',
-    points: 2,
-    label: 'The link ends in an ending often used by scam websites.',
-    test: function (text) {
-      return linksIn(text).some(function (link) {
-        return /\.(xyz|top|click|online|site|fun|icu|buzz|vip|live)(\/|$|\?|#)/i.test(link);
-      });
-    }
-  },
-  {
-    id: 'urgency',
-    points: 3,
-    label: 'It tries to rush you — blocked account, expired KYC, act now.',
-    test: function (text) {
-      return /(account (will be )?blocked|account (is )?suspended|kyc (has )?expired|kyc update|verify (now|immediately)|limited (time|seats|offer)|act (immediately|now)|within 24 hours|last chance|\burgent\b|immediately|hurry)/i.test(text);
-    }
-  },
-  {
-    id: 'otp',
-    points: 3,
-    label: 'It asks for an OTP, PIN, card number or bank details. A real bank never asks for these.',
-    test: function (text) {
-      return /(otp|one time password|cvv|card number|upi pin|share your otp|send (me |us )?(your )?otp|enter your (pin|otp)|bank details|account number|debit card|credit card)/i.test(text);
-    }
-  },
-  {
-    id: 'job',
-    points: 3,
-    label: 'It promises easy money — work from home, big income, guaranteed returns.',
-    test: function (text) {
-      return /(work from home|earn (₹|rs\.?|inr)?\s?[\d,]+|double your money|guaranteed returns|investment opportunity|part time job|earn money|daily income|no experience needed)/i.test(text);
-    }
-  },
-  {
-    id: 'arrest',
-    points: 3,
-    label: 'It pretends to be police or CBI and threatens arrest. This is the "digital arrest" scam.',
-    test: function (text) {
-      return /(digital arrest|cbi officer|\bpolice\b.{0,30}arrest|arrest warrant|money laundering|stay on (this |the )?video call|under arrest|your aadhaar.{0,30}(used|blocked|linked))/i.test(text);
-    }
-  },
-  {
-    id: 'courier',
-    points: 2,
-    label: 'It asks you to pay a fee or charge to receive a parcel or courier.',
-    test: function (text) {
-      return /(parcel|courier|package|shipment).{0,40}(pay|fee|charges|customs|delivery charge)|package held|parcel.{0,20}(held|stuck)|pay.{0,20}(customs|delivery fee)/i.test(text);
-    }
-  },
-  {
-    id: 'family',
-    points: 3,
-    label: 'Someone claims to be a relative in trouble and asks for money urgently. This is how cloned-voice scams work.',
-    test: function (text) {
-      return /(i am your (son|daughter|brother|sister|mother|father)|this is your (son|daughter)|i am in trouble|i had an accident|i lost my phone|send money (urgently|immediately|now|please)|need money urgently|i need (₹|rs\.?)\s?[\d,]+|i am stuck|help me.{0,20}money)/i.test(text);
-    }
-  },
-  {
-    id: 'hinglish',
-    points: 2,
-    label: 'It uses Hindi/Hinglish pressure words common in scam messages.',
-    test: function (text) {
-      return /(aapka account band|kyc update (karein|karo)|turant|jaldi (karein|karo)|paisa bhejo|aapko (arrest|giraftar)|aapka parcel|aapka kyc|band ho jayega|verify kijiye|aapki (aadhaar|pan))/i.test(text);
-    }
-  },
-  {
-    id: 'moneyask',
-    points: 2,
-    label: 'It asks you to send or pay money to someone.',
-    test: function (text) {
-      return /(send|pay|transfer|deposit).{0,25}(₹|rs\.?|inr)\s?[\d,]+/i.test(text);
-    }
-  }
-];
-
-// Score the text. DANGER at 6+, CAUTION at 3+, otherwise no strong warning signs.
-function analyseText(text) {
-  var found = [];
-  var score = 0;
-  for (var i = 0; i < RULES.length; i++) {
-    if (RULES[i].test(text)) {
-      score += RULES[i].points;
-      found.push(RULES[i].label);
-    }
-  }
-  var verdict = 'safe';
-  if (score >= 6) verdict = 'danger';
-  else if (score >= 3) verdict = 'caution';
-  return { score: score, verdict: verdict, flags: found };
-}
-
-/* ---------- Tab 1: examples (made-up samples) ---------- */
-
-var EXAMPLES = {
-  scam1: 'Dear Customer, your SBI account will be blocked today. Your KYC has expired. Verify now at http://sbi-bank-kyc.xyz/verify or your account will be suspended. Share your OTP to complete verification. Act immediately. — SBI',
-  scam2: 'Work from home! Earn ₹50,000 per month. Part time job, no experience needed. Daily income guaranteed. Limited seats! Apply now: http://bit.ly/earn-fast-2026',
-  scam3: 'Namaste, I am CBI Officer Sharma. Your Aadhaar has been used in money laundering. You are under digital arrest. Stay on this video call and do not disconnect. Pay ₹2,00,000 to clear your name or the police will arrest you. Share your bank details immediately.',
-  legit1: 'Your SBI account XX1234 has been debited ₹1,250 on 09 Dec 2026. Available balance ₹45,320. If this was not you, please call 1800 1234.',
-  legit2: 'Your Amazon order has been shipped and will arrive tomorrow by 8 PM. Track your package here: https://www.amazon.in/track. Thank you for shopping with us.',
-  legit3: 'Reminder: Your appointment with Dr. Mehta is tomorrow at 10:30 AM at City Clinic, Hyderabad. Please arrive 15 minutes early. To reschedule, call 98765 43210.'
+var ICON={
+  x:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  bang:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4v11"/><circle cx="12" cy="19.4" r="0.6" fill="currentColor"/></svg>',
+  check:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>',
+  warn:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.5" fill="currentColor"/></svg>',
+  good:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>',
+  speaker:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>',
+  phone:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>',
+  money:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  lock:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  person:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+  cal:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  rupee:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13h3c4.5 0 7-2.2 7-5M6 13l8.5 8"/></svg>'
 };
 
-/* ---------- Tab 1: render the verdict ---------- */
-
-function renderResult(r) {
-  var box = document.getElementById('result');
-  var cls, word, next;
-  if (r.verdict === 'danger') {
-    cls = 'verdict-danger';
-    word = 'DANGER';
-    next = 'Do not click any link and do not send money or share an OTP or PIN. If money has already left your account, call <strong>1930</strong> now, then file a complaint at <strong>cybercrime.gov.in</strong>, then tell your bank.';
-  } else if (r.verdict === 'caution') {
-    cls = 'verdict-caution';
-    word = 'CAUTION';
-    next = 'There are some warning signs. Do not share an OTP, PIN, card or bank details, and do not pay anything until you check with the real company or bank on their official number.';
-  } else {
-    cls = 'verdict-safe';
-    word = 'NO STRONG WARNING SIGNS';
-    next = 'Nothing in this message matches the common scam patterns we check. Stay careful anyway: never share an OTP or PIN with anyone.';
-  }
-  var html = '<p class="verdict-word">' + word + '</p>';
-  if (r.flags.length > 0) {
-    html += '<p><strong>Why:</strong></p><ul>';
-    for (var i = 0; i < r.flags.length; i++) {
-      html += '<li>' + escapeHtml(r.flags[i]) + '</li>';
-    }
-    html += '</ul>';
-  } else {
-    html += '<p>No warning signs found in this message.</p>';
-  }
-  html += '<p><strong>What to do:</strong> ' + next + '</p>';
-  html += '<p class="disclaimer">This is a second opinion, not proof. A clean result does not guarantee something is safe.</p>';
-  box.className = 'result ' + cls;
-  box.innerHTML = html;
+/* listen: reads the result that was just produced for this person */
+var speaking=false;
+function speak(text,btn){
+  if(!("speechSynthesis" in window)){btn.textContent="Voice not available on this phone";return}
+  if(speaking){window.speechSynthesis.cancel();speaking=false;btn.innerHTML=ICON.speaker+" Listen";return}
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang="en-IN";u.rate=0.88;
+  u.onend=u.onerror=function(){speaking=false;btn.innerHTML=ICON.speaker+" Listen"};
+  speaking=true;btn.innerHTML=ICON.speaker+" Stop";
+  window.speechSynthesis.speak(u);
+}
+function listenBtn(id){
+  return '<button class="listen" id="'+id+'" type="button">'+ICON.speaker+' Listen</button>';
 }
 
-/* ---------- Tab 2: pattern-based notice reading (no AI) ---------- */
-
-function extractNotice(text) {
-  var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); })
-    .filter(function (l) { return l.length > 15; });
-  var about = lines.slice(0, 2).join(' ');
-
-  var dateRe = /\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b|\b\d{1,2}(st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s*,?\s*\d{4}\b|\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(st|nd|rd|th)?,?\s+\d{4}\b/gi;
-  var dates = [];
-  var dm = text.match(dateRe);
-  if (dm) { dates = dm.filter(function (v, i, a) { return a.indexOf(v) === i; }); }
-
-  var moneyRe = /(₹|Rs\.?|INR)\s?[\d,]+(\.\d{1,2})?|\b\d[\d,]*\s?rupees\b/gi;
-  var money = [];
-  var mm = text.match(moneyRe);
-  if (mm) { money = mm.filter(function (v, i, a) { return a.indexOf(v) === i; }); }
-
-  var whoWords = ['student', 'farmer', 'women', 'woman', 'girl', 'senior citizen', 'elderly', 'unemployed', 'youth', 'child', 'children', 'widow', 'divyang'];
-  var lower = text.toLowerCase();
-  var who = whoWords.filter(function (w) { return lower.indexOf(w) !== -1; });
-
-  var sentences = text.split(/[.!?\n]+/).map(function (s) { return s.trim(); })
-    .filter(function (s) { return s.length > 3; });
-  var actions = sentences.filter(function (s) {
-    return /apply|submit|register|visit|contact|download|fill|enrol|enroll/i.test(s);
-  }).slice(0, 4);
-
-  return { about: about, dates: dates, money: money, who: who, actions: actions };
-}
-
-function renderNotice(n) {
-  var box = document.getElementById('noticeResult');
-  function card(title, inner) {
-    return '<div class="card"><h3>' + title + '</h3>' + inner + '</div>';
-  }
-  function listOrNotFound(items) {
-    if (!items || items.length === 0) return '<p>Not found in this notice.</p>';
-    var h = '<ul>';
-    for (var i = 0; i < items.length; i++) h += '<li>' + escapeHtml(items[i]) + '</li>';
-    return h + '</ul>';
-  }
-  var html = '';
-  html += card('What it is about', n.about ? '<p>' + escapeHtml(n.about) + '</p>' : '<p>Not found in this notice.</p>');
-  html += card('Last date / deadline', listOrNotFound(n.dates));
-  html += card('Money mentioned', listOrNotFound(n.money));
-  html += card('Who it is for', listOrNotFound(n.who));
-  html += card('What to do', listOrNotFound(n.actions));
-  html += '<div class="notice-note"><p><strong>Before you apply:</strong> apply only on an official <strong>.gov.in</strong> or <strong>.nic.in</strong> website. Check the address carefully — fake scheme websites copy the real design.</p>'
-    + '<p class="disclaimer">This is a simple reading aid. It does not replace the official notice. Full AI summary is coming in the next version.</p></div>';
-  box.className = '';
-  box.innerHTML = html;
-}
-
-/* ---------- wiring ---------- */
-
-function showTab(n) {
-  document.getElementById('tab1').classList.toggle('active', n === 1);
-  document.getElementById('tab2').classList.toggle('active', n === 2);
-  document.getElementById('tabBtn1').classList.toggle('active', n === 1);
-  document.getElementById('tabBtn2').classList.toggle('active', n === 2);
-  document.getElementById('tabBtn1').setAttribute('aria-selected', n === 1 ? 'true' : 'false');
-  document.getElementById('tabBtn2').setAttribute('aria-selected', n === 2 ? 'true' : 'false');
-}
-
-function runCheck() {
-  var text = document.getElementById('inputText').value;
-  var box = document.getElementById('result');
-  if (!text.trim()) {
-    box.className = 'result verdict-caution';
-    box.innerHTML = '<p><strong>Please paste a message or link first.</strong></p>';
-    return;
-  }
-  renderResult(analyseText(text));
-}
-
-function runExplain() {
-  var text = document.getElementById('noticeText').value;
-  var box = document.getElementById('noticeResult');
-  if (!text.trim()) {
-    box.className = 'notice-note';
-    box.innerHTML = '<p><strong>Please paste a government notice first.</strong></p>';
-    return;
-  }
-  renderNotice(extractNotice(text));
-}
-
-document.getElementById('tabBtn1').addEventListener('click', function () { showTab(1); });
-document.getElementById('tabBtn2').addEventListener('click', function () { showTab(2); });
-document.getElementById('checkBtn').addEventListener('click', runCheck);
-document.getElementById('clearBtn').addEventListener('click', function () {
-  document.getElementById('inputText').value = '';
-  document.getElementById('result').className = 'result hidden';
-  document.getElementById('result').innerHTML = '';
-  document.getElementById('inputText').focus();
-});
-document.getElementById('explainBtn').addEventListener('click', runExplain);
-document.getElementById('clearNoticeBtn').addEventListener('click', function () {
-  document.getElementById('noticeText').value = '';
-  document.getElementById('noticeResult').className = 'hidden';
-  document.getElementById('noticeResult').innerHTML = '';
-  document.getElementById('noticeText').focus();
-});
-
-var exampleButtons = document.querySelectorAll('.example-buttons button');
-for (var i = 0; i < exampleButtons.length; i++) {
-  exampleButtons[i].addEventListener('click', function () {
-    var key = this.getAttribute('data-example');
-    document.getElementById('inputText').value = EXAMPLES[key];
-    runCheck();
-    document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+/* ---------- choices ---------- */
+var tabs=[["tab-message","panel-message"],["tab-url","panel-url"],["tab-call","panel-call"],["tab-notice","panel-notice"]];
+tabs.forEach(function(pair){
+  $(pair[0]).addEventListener("click",function(){
+    tabs.forEach(function(p){
+      $(p[0]).setAttribute("aria-selected",p[0]===pair[0]?"true":"false");
+      $(p[1]).classList.toggle("active",p[0]===pair[0]);
+    });
+    $(pair[1]).scrollIntoView({behavior:"smooth",block:"start"});
   });
+});
+
+/* ---------- message checker ---------- */
+var EXAMPLES={
+  kyc:"Dear customer, your SBI account will be blocked today due to incomplete KYC. Update immediately at http://sbi-kyc-update.xyz and share the OTP sent to your mobile to verify.",
+  parcel:"Your parcel is held at customs. Pay Rs 49 release fee now to avoid return: https://bit.ly/parcel-release-pay . Offer expires in 2 hours.",
+  prize:"Congratulations! You have won Rs 25,00,000 in the lucky draw. To claim your prize, pay a processing fee of Rs 999 via UPI and WhatsApp your bank details. Do not tell anyone.",
+  arrest:"This is a CBI officer. You are under digital arrest in a money laundering case. Stay on the video call, do not tell anyone, and transfer money to the safe account for verification.",
+  upi:"Your refund is ready. Pay Rs 999 to refund-help@okaxis and enter your UPI PIN to claim it.",
+  otp:"Your OTP is 482913 for a transaction of Rs 1,250. Do not share it with anyone. Your bank will never ask for your OTP, PIN or password.",
+  delivery:"Your order has been delivered. Thank you for shopping with us. View your invoice at https://www.amazon.in/orders",
+  bill:"Reminder: your electricity bill of Rs 842 is due on 15 Dec. Please pay through the official app or website to avoid a late fee."
+};
+var OFFICIAL=["gov.in","nic.in","sbi.co.in","onlinesbi.sbi","hdfcbank.com","icicibank.com","axisbank.com","kotak.com","pnbindia.in","bankofbaroda.in","amazon.in","flipkart.com","indiapost.gov.in","irctc.co.in","uidai.gov.in","incometax.gov.in","cybercrime.gov.in","paytm.com","phonepe.com","google.com","microsoft.com","apple.com","rbi.org.in","npci.org.in","rupay.co.in","visa.co.in","mastercard.co.in","sbi.co.in","sbicard.com","hdfcbank.com","icicibank.com"];
+var SHORTENERS=["bit.ly","tinyurl.com","t.co","goo.gl","rb.gy","cutt.ly","shorturl.at","is.gd","ow.ly"];
+var RISKY_TLD=[".xyz",".top",".click",".buzz",".live",".online",".site",".fun",".icu",".work",".monster",".quest"];
+function findLinks(text){
+  var m=text.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?/gi)||[];
+  return m.filter(function(x){return /[a-z]/i.test(x)&&x.indexOf(".")>0&&!/^\d+\.\d+$/.test(x)});
+}
+function hostOf(link){return link.toLowerCase().replace(/^https?:\/\//,"").split("/")[0].split("?")[0]}
+function isOfficial(host){return OFFICIAL.some(function(d){return host===d||host.slice(-(d.length+1))==="."+d})}
+
+function checkMessage(raw){
+  var text=" "+raw.toLowerCase().replace(/\s+/g," ")+" ";
+  var flags=[],good=[],score=0;
+  function flag(points,title,why,evidence){score+=points;flags.push({points:points,title:title,why:why,evidence:evidence||""})}
+  function has(re){var m=text.match(re);return m?m[0].trim():""}
+
+  var warnsNotToShare=/do not share|don't share|never share|never ask|will not ask|do not disclose/.test(text);
+  var asksSecret=has(/(share|send|tell|give|enter|provide|confirm)[^.]{0,40}(otp|pin|password|cvv|one[- ]time password|seed phrase|mpin)/) ||
+                 has(/(otp|pin|password|cvv)[^.]{0,30}(share|send|tell|give|enter)/);
+  if(asksSecret&&!warnsNotToShare)flag(55,"Asks for secret code","Bank never asks OTP or PIN.",asksSecret);
+  if(warnsNotToShare)good.push("Says: do not share OTP. Real bank says this.");
+
+  var remote=has(/anydesk|teamviewer|quicksupport|rustdesk|zoho assist|screen ?share|remote access|install (this|the) app|download (this|the) app/);
+  if(remote)flag(55,"Wants control of your phone","Never install app for a caller.",remote);
+  var apk=has(/\.apk\b|(install|download|open)[^.]{0,30}\bapk\b|download and install/);
+  if(apk)flag(55,"Asks to install a file","Bank never sends app file.",apk);
+  var arrest=has(/digital arrest|under arrest|arrest warrant|warrant (has been )?issued|money laundering|parcel[^.]{0,40}(drugs|illegal|seized by customs)/);
+  if(arrest)flag(55,"Digital arrest scam","Police never arrest on phone or video call. Cut the call.",arrest);
+  var threat=has(/account (will be|is) (blocked|suspended|frozen|closed)|will be arrested|legal action|police complaint|sim (will be|is) blocked|card (will be|is) blocked|deactivated today|blocked today/);
+  if(threat)flag(25,"Trying to scare you","Real bank does not block like this.",threat);
+  var urgency=has(/immediately|urgent|within \d+ (hours?|minutes?)|expires? in|last chance|act now|today itself|right now/);
+  if(urgency)flag(15,"Hurrying you","Scam wants fast action. Wait.",urgency);
+  var secrecy=has(/do not tell anyone|don't tell anyone|keep (it|this) secret|stay on the (call|line)|do not disconnect|don't hang up/);
+  if(secrecy)flag(30,"Says: tell no one","Scam hides from family.",secrecy);
+  var prize=has(/you (have )?won|congratulations[^.]{0,40}(won|prize|lakh|crore)|lucky draw|lottery|claim your prize|jackpot/);
+  if(prize)flag(30,"Promises a prize","You did not enter. It is bait.",prize);
+  var fee=has(/(pay|send|deposit)[^.]{0,40}(processing fee|release fee|claim fee|registration fee|security deposit|customs fee|delivery fee|verification fee)/) ||
+          has(/(processing fee|release fee|claim fee|registration fee)[^.]{0,30}(pay|rs|₹|inr|upi)/);
+  if(fee)flag(30,"Asks fee first","Never pay to get prize, parcel or refund.",fee);
+  var payReq=has(/(pay|send|transfer)[^.]{0,30}(₹|rs\.?|inr)\s?[\d,]+/)||has(/pay (via|through|using) upi|send money (to|via)|upi id/);
+  if(payReq&&!fee)flag(18,"Asks you to send money","Check with bank first.",payReq);
+  var kyc=has(/(update|complete|verify)[^.]{0,25}kyc|kyc[^.]{0,25}(update|expired|pending|incomplete)/);
+  if(kyc)flag(22,"KYC by message link","Bank does KYC in app or branch.",kyc);
+  var impersonate=has(/\b(rbi|reserve bank|income tax department|customs|cbi|police department|court notice|trai|uidai|electricity board)\b/);
+  if(impersonate&&(urgency||threat||payReq||fee))flag(15,"Uses big name: police / RBI","Big offices do not ask money by message.",impersonate);
+  var invest=has(/guaranteed returns?|double your money|earn ₹?[\d,]+ (per|a) day|work from home[^.]{0,40}earn|part[- ]time job[^.]{0,40}(earn|salary)|investment[^.]{0,30}\d+% (profit|return)/);
+  if(invest)flag(28,"Easy money promise","Guaranteed profit is a lie.",invest);
+  var refund=has(/(refund|cashback)[^.]{0,40}(claim|click|link|enter|upi pin)/);
+  if(refund)flag(20,"Refund needs PIN","PIN only sends money out.",refund);
+  var upiId=raw.match(/\b[a-z0-9._-]{2,}@(?:okaxis|okhdfcbank|okicici|oksbi|ybl|paytm|upi|axl|ibl|apl|rapl|waaxis|wahdfcbank|waicici|wasbi|jupiteraxis|freecharge|airtel|kotak|hdfcbank|icici|sbi|axisbank|federal|indus|yesbank|idfcbank|barodampay)\b/i);
+  if(upiId){
+    var bareUpi=raw.trim().length<=upiId[0].length+4;
+    if(/(pay|send|transfer|deposit|refund|claim|fee)/.test(text.replace(upiId[0].toLowerCase()," ")))
+      flag(25,"Pay to a personal UPI ID","Check the name on the payment screen. PIN only sends money out.",upiId[0]);
+    else if(bareUpi)
+      flag(22,"Personal UPI ID","Check the name on the payment screen before entering PIN.",upiId[0]);
+  }
+
+  var links=findLinks(raw),badLink="",officialLink="";
+  links.forEach(function(link){
+    var host=hostOf(link);
+    if(isOfficial(host)){officialLink=link;return}
+    var reason="";
+    if(SHORTENERS.indexOf(host)>-1)reason="Link hides where it goes.";
+    else if(/^\d+\.\d+\.\d+\.\d+$/.test(host))reason="Link is only numbers. Not a real site.";
+    else if(RISKY_TLD.some(function(t){return host.slice(-t.length)===t}))reason="Strange link ending. Official site does not use this.";
+    else if(/(sbi|hdfc|icici|axis|kotak|paytm|phonepe|amazon|flipkart|uidai|aadhaar|bank|kyc|gov)/.test(host))reason="Fake copy of a trusted name.";
+    else if(/^http:\/\//i.test(link))reason="Unsafe link.";
+    if(reason&&!badLink)badLink={link:link,reason:reason};
+    else if(!badLink&&(urgency||threat||fee||kyc||prize))badLink={link:link,reason:"Link in a message that is pushing you."};
+  });
+  if(badLink)flag(28,"Bad link. Do not open.",badLink.reason,badLink.link);
+  if(officialLink&&!badLink)good.push("Link looks official: "+hostOf(officialLink));
+  if(!links.length)good.push("No link to tap.");
+
+  flags.sort(function(a,b){return b.points-a.points});
+  return {level:score>=50?"danger":(score>=22?"caution":"ok"),flags:flags,good:good};
 }
 
-// Test hook (harmless in the browser): lets automated checks call the engine.
-window.__fraudChecker = { analyseText: analyseText, extractNotice: extractNotice, EXAMPLES: EXAMPLES };
+var VERDICTS={
+  danger:{icon:"x",head:"STOP! This is a scam.",sub:"Do not pay. Do not click. Do not tell OTP.",
+    next:["Do not tap the link.","Block this number.","Money gone? Call 1930 now. Then call your bank."]},
+  caution:{icon:"bang",head:"WAIT! Check first.",sub:"Some bad signs. Do not pay yet.",
+    next:["Do not use link or number in message.","Ask bank or family first.","Call bank on number on your card."]},
+  ok:{icon:"check",head:"Looks okay.",sub:"No bad signs found. Still be careful.",
+    next:["Money asked? Check with bank first.","Never tell OTP or PIN to anyone."]}
+};
+
+function verdictHtml(level,listenId,set){
+  var v=(set||VERDICTS)[level];
+  return '<div class="verdict '+level+'"><div class="badge">'+ICON[v.icon]+'</div><h3>'+v.head+'</h3><p>'+v.sub+'</p>'+listenBtn(listenId)+'</div>';
+}
+function doHtml(next){
+  return '<div class="card do"><h4>What to do</h4><ol>'+next.map(function(n){return '<li>'+esc(n)+'</li>'}).join("")+'</ol></div>';
+}
+
+var lastSummary="",lastSpoken="";
+function renderResult(r){
+  var v=VERDICTS[r.level];
+  var html=verdictHtml(r.level,"listenBtn");
+  html+='<div class="card">';
+  if(r.flags.length){
+    html+='<div class="why" style="margin-top:0"><h4>Why?</h4><ul>'+r.flags.map(function(f){
+      return '<li><span class="wic bad">'+ICON.warn+'</span><div><b>'+esc(f.title)+'</b><span>'+esc(f.why)+'</span>'+(f.evidence?'<code>'+esc(f.evidence)+'</code>':"")+'</div></li>';
+    }).join("")+'</ul></div>';
+  }
+  if(r.good.length){
+    html+='<div class="why"><h4>Good signs</h4><ul>'+r.good.map(function(g){
+      return '<li><span class="wic good">'+ICON.good+'</span><div><b>'+esc(g)+'</b></div></li>';
+    }).join("")+'</ul></div>';
+  }
+  html+='<div class="smallrow"><button class="btn" id="copyBtn" type="button">Copy answer</button><span class="copy-msg" id="copyMsg" role="status"></span></div></div>';
+  html+=doHtml(v.next);
+  var out=$("resultOut");out.innerHTML=html;
+  lastSpoken=v.head+" "+v.sub+" "+
+    (r.flags.length?"Reasons: "+r.flags.map(function(f){return f.title+". "+f.why}).join(" ")+" ":"")+
+    "What to do: "+v.next.join(" ");
+  lastSummary=v.head+" "+v.sub+(r.flags.length?" Signs: "+r.flags.map(function(f){return f.title}).join("; ")+".":"")+" Money gone? Call 1930.";
+  $("listenBtn").addEventListener("click",function(){speak(lastSpoken,this)});
+  $("copyBtn").addEventListener("click",function(){copyText(lastSummary,$("copyMsg"))});
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function copyText(text,msgEl){
+  function done(){msgEl.textContent="Copied."}
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){msgEl.textContent="Copy failed."}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fallback);
+  else fallback();
+}
+function runCheck(){
+  var raw=$("msg").value.trim();
+  if(raw.length<8){
+    $("resultOut").innerHTML='<div class="verdict caution"><div class="badge">'+ICON.bang+'</div><h3>Paste message first.</h3><p>Tap the blue Paste button.</p></div>';
+    $("resultOut").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  renderResult(checkMessage(raw));
+}
+$("checkBtn").addEventListener("click",runCheck);
+$("clearBtn").addEventListener("click",function(){
+  $("msg").value="";$("resultOut").innerHTML="";$("pasteMsg").textContent="";
+});
+$("pasteBtn").addEventListener("click",function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      if(t&&t.trim()){$("msg").value=t;$("pasteMsg").textContent="";runCheck()}
+      else $("pasteMsg").textContent="Nothing copied yet. Press and hold the message, tap Copy, then tap Paste.";
+    },function(){$("pasteMsg").textContent="Paste blocked. Press and hold the white box, tap Paste. Then tap Check.";$("msg").focus()});
+  }else{$("pasteMsg").textContent="Press and hold the white box, tap Paste. Then tap Check.";$("msg").focus()}
+});
+document.querySelectorAll("[data-example]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $("msg").value=EXAMPLES[btn.getAttribute("data-example")];
+    $("pasteMsg").textContent="";
+    runCheck();
+  });
+});
+
+/* ---------- website link checker ---------- */
+var URL_EXAMPLES={
+  fakecard:"https://instant-credit-card-apply.online/lifetime-free",
+  fakebank:"http://sbi-kyc-update.xyz/login",
+  shortlink:"https://bit.ly/free-card-offer",
+  realbank:"https://www.hdfcbank.com/personal/pay/cards/credit-cards",
+  realgov:"https://cybercrime.gov.in",
+  realshop:"https://www.amazon.in/orders"
+};
+var URL_VERDICTS={
+  danger:{icon:"x",head:"STOP! Bad website link.",sub:"Do not open. Do not enter card number or OTP.",
+    next:["Do not open this link.","Already paid or entered card? Call bank now. Block the card.","Money gone? Call 1930 now."]},
+  caution:{icon:"bang",head:"WAIT! Link looks risky.",sub:"Do not enter card, OTP or PIN.",
+    next:["Do not pay any card fee here.","Open your bank app yourself. Check there.","Ask bank or family first."]},
+  ok:{icon:"check",head:"Link looks okay.",sub:"Name looks normal. Still be careful with card and OTP.",
+    next:["Card work? Open bank app yourself.","Never pay fee first for a credit card.","Never tell OTP or PIN to anyone."]}
+};
+var BRAND_WORDS=["sbi","hdfc","icici","axisbank","kotak","paytm","phonepe","amazon","flipkart","uidai","aadhaar","irctc","incometax","bankofbaroda","rbi","visa","mastercard","rupay","sbicard"];
+function analyzeUrl(rawInput){
+  var raw=String(rawInput||"").trim().split(/\s+/)[0].replace(/^[<("']+|[>)"',.]+$/g,"");
+  var flags=[],good=[],score=0;
+  function flag(points,title,why,evidence){score+=points;flags.push({points:points,title:title,why:why,evidence:evidence||""})}
+  if(!raw||raw.indexOf(".")<0)return null;
+  var hasScheme=/^[a-z][a-z0-9+.-]*:\/\//i.test(raw);
+  var parsed=null;
+  try{parsed=new URL(hasScheme?raw:"https://"+raw)}catch(e){return null}
+  var host=parsed.hostname.toLowerCase().replace(/\.$/,"");
+  if(!host||host.indexOf(".")<0)return null;
+  var path=(parsed.pathname+parsed.search).toLowerCase();
+  var full=host+path;
+  var official=isOfficial(host)||/\.(gov|nic)\.in$/.test(host);
+  var isHttps=parsed.protocol==="https:"||!hasScheme;
+
+  if(parsed.username||/^[^/]*@/.test(raw.replace(/^[a-z][a-z0-9+.-]*:\/\//i,"")))
+    flag(40,"Link hides real site","Name before @ is fake. Real site comes after @.",raw);
+  if(hasScheme&&parsed.protocol==="http:")
+    flag(18,"Unsafe link (http)","Real bank and card sites use https.",raw);
+  if(official)good.push("Site name is official: "+host);
+  if(isHttps)good.push("Link uses https.");
+
+  if(!official){
+    if(SHORTENERS.indexOf(host)>-1)
+      flag(28,"Hidden short link","You cannot see real site. Do not open for card or bank work.",host);
+    else if(/^\d+\.\d+\.\d+\.\d+$/.test(host))
+      flag(40,"Link is only numbers","Real bank or card site has a name, not numbers.",host);
+    if(host.indexOf("xn--")>-1)
+      flag(35,"Fake-looking site name","Letters are hidden to copy a real name.",host);
+    var tld=RISKY_TLD.filter(function(t){return host.slice(-t.length)===t})[0];
+    if(tld)flag(25,"Strange link ending: "+tld,"Bank and government sites do not use this ending.",host);
+    var brand=BRAND_WORDS.filter(function(b){return host.indexOf(b)>-1})[0];
+    if(brand)flag(35,"Copy of trusted name","Site uses '"+brand+"' but is not the real site.",host);
+    if(/credit[-_ ]?card|instant[-_ ]?card|card[-_ ]?(apply|offer|approval)|apply[-_ ]?(for[-_ ]?)?card|lifetime[-_ ]?free|pre[-_ ]?approved|guaranteed[-_ ]?(card|approval)|no[-_ ]?cibil|digicard/.test(host)||(/card/.test(full)&&/(apply|offer|lifetime[-_ ]?free|pre[-_ ]?approved|no[-_ ]?cibil|digicard|guaranteed)/.test(path)))
+      flag(30,"Credit card offer on unknown site","Real card comes from a bank. Fee first means scam.",host);
+    else if(host.indexOf("card")>-1)
+      flag(22,"Card site, not a bank","Check in your bank app before paying anything.",host);
+    if(/\/(login|kyc|otp|verify|verification|update|secure|payment|pay)([\/?#_-]|$)/.test(path)||/(kyc|otp)[-_ ]?(update|verify)/.test(full))
+      flag(25,"Asks login, KYC or payment","Do bank work only in bank app or official site.",host+parsed.pathname);
+    if(/free[-_ ]?(money|card|gift)|prize|winner|lottery|instant[-_ ]?loan|loan[-_ ]?approved|double[-_ ]?money/.test(full))
+      flag(20,"Free money promise","Free prize and easy loan links are bait.",host);
+    var hyphens=(host.match(/-/g)||[]).length;
+    if(hyphens>=2)flag(15,"Many dashes in site name","Real bank names are short and simple.",host);
+    var labels=host.split(".");
+    if(labels.length>=4&&labels[0]!=="www")
+      flag(15,"Real site name is hidden at end","First names can be fake. Last part is real site.",host);
+    if(/[a-z]\d|\d[a-z]/.test(host.replace(/\.[a-z]{2,}$/,"")))
+      flag(12,"Number inside site name","Copy sites add numbers to look real.",host);
+    if(!flags.length)good.push("Site name looks normal: "+host);
+  }
+  flags.sort(function(a,b){return b.points-a.points});
+  return {level:score>=50?"danger":(score>=22?"caution":"ok"),flags:flags,good:good,host:host};
+}
+function renderUrlResult(r){
+  var v=URL_VERDICTS[r.level];
+  var html=verdictHtml(r.level,"urlListenBtn",URL_VERDICTS);
+  html+='<div class="card">';
+  if(r.flags.length){
+    html+='<div class="why" style="margin-top:0"><h4>Why?</h4><ul>'+r.flags.map(function(f){
+      return '<li><span class="wic bad">'+ICON.warn+'</span><div><b>'+esc(f.title)+'</b><span>'+esc(f.why)+'</span>'+(f.evidence?'<code>'+esc(f.evidence)+'</code>':"")+'</div></li>';
+    }).join("")+'</ul></div>';
+  }
+  if(r.good.length){
+    html+='<div class="why"><h4>Good signs</h4><ul>'+r.good.map(function(g){
+      return '<li><span class="wic good">'+ICON.good+'</span><div><b>'+esc(g)+'</b></div></li>';
+    }).join("")+'</ul></div>';
+  }
+  html+='<div class="smallrow"><button class="btn" id="urlCopyBtn" type="button">Copy answer</button><span class="copy-msg" id="urlCopyMsg" role="status"></span></div></div>';
+  html+=doHtml(v.next);
+  var out=$("urlResultOut");out.innerHTML=html;
+  var spoken=v.head+" "+v.sub+" "+
+    (r.flags.length?"Reasons: "+r.flags.map(function(f){return f.title+". "+f.why}).join(" ")+" ":"")+
+    "What to do: "+v.next.join(" ");
+  var summary=v.head+" "+v.sub+" Site: "+r.host+"."+
+    (r.flags.length?" Signs: "+r.flags.map(function(f){return f.title}).join("; ")+".":"")+
+    " Money gone? Call 1930.";
+  $("urlListenBtn").addEventListener("click",function(){speak(spoken,this)});
+  $("urlCopyBtn").addEventListener("click",function(){copyText(summary,$("urlCopyMsg"))});
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function runUrlCheck(){
+  var raw=$("urlInput").value.trim();
+  var r=raw?analyzeUrl(raw):null;
+  if(!r){
+    $("urlResultOut").innerHTML='<div class="verdict caution"><div class="badge">'+ICON.bang+'</div><h3>Paste full link first.</h3><p>Like: www.bankname.com</p></div>';
+    $("urlResultOut").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  renderUrlResult(r);
+}
+$("urlCheckBtn").addEventListener("click",runUrlCheck);
+$("urlInput").addEventListener("keydown",function(e){if(e.key==="Enter")runUrlCheck()});
+$("urlClearBtn").addEventListener("click",function(){
+  $("urlInput").value="";$("urlResultOut").innerHTML="";$("urlPasteMsg").textContent="";
+});
+$("urlPasteBtn").addEventListener("click",function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      if(t&&t.trim()){$("urlInput").value=t.trim();$("urlPasteMsg").textContent="";runUrlCheck()}
+      else $("urlPasteMsg").textContent="Nothing copied yet. Press and hold the link, tap Copy, then tap Paste.";
+    },function(){$("urlPasteMsg").textContent="Paste blocked. Press and hold the white box, tap Paste. Then tap Check link.";$("urlInput").focus()});
+  }else{$("urlPasteMsg").textContent="Press and hold the white box, tap Paste. Then tap Check link.";$("urlInput").focus()}
+});
+document.querySelectorAll("[data-url-example]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $("urlInput").value=URL_EXAMPLES[btn.getAttribute("data-url-example")];
+    $("urlPasteMsg").textContent="";
+    runUrlCheck();
+  });
+});
+
+/* ---------- call flow ---------- */
+var CALL_QS=[
+  {icon:"person",q:"Caller says: I am police, bank, or family in trouble?",points:25},
+  {icon:"money",q:"Asking money now? Or says: tell no one?",points:35},
+  {icon:"lock",q:"Asking OTP, PIN, or install an app?",points:55},
+  {icon:"phone",q:"Voice sounds known, but number is new?",points:25}
+];
+var callStep=0,callScore=0;
+function renderCall(){
+  var box=$("callCard");
+  if(callStep>=CALL_QS.length){renderCallResult();return}
+  var item=CALL_QS[callStep];
+  var dots=CALL_QS.map(function(_,i){return '<i class="'+(i<=callStep?"on":"")+'"></i>'}).join("");
+  box.innerHTML='<div class="dots" aria-hidden="true">'+dots+'</div>'+
+    '<div class="call-ic">'+ICON[item.icon]+'</div>'+
+    '<p class="call-q">'+esc(item.q)+'</p>'+
+    '<div class="yesno"><button class="yes" id="callYes" type="button">'+ICON.good.replace('width="24" height="24"','width="30" height="30"')+' Yes</button>'+
+    '<button class="no" id="callNo" type="button">'+ICON.x.replace('width="56" height="56"','width="30" height="30"')+' No</button></div>'+
+    (callStep>0?'<div class="smallrow" style="justify-content:center"><button class="btn" id="callReset" type="button">Start again</button></div>':"");
+  $("callYes").addEventListener("click",function(){callScore+=item.points;callStep++;renderCall()});
+  $("callNo").addEventListener("click",function(){callStep++;renderCall()});
+  var reset=$("callReset");
+  if(reset)reset.addEventListener("click",resetCall);
+}
+function resetCall(){callStep=0;callScore=0;$("callResult").innerHTML="";renderCall()}
+function renderCallResult(){
+  var level=callScore>=50?"danger":(callScore>=25?"caution":"ok");
+  var heads={danger:"STOP! This call is fraud.",caution:"WAIT! Check first.",ok:"Looks okay."};
+  var subs={danger:"Cut the call now.",caution:"Cut call. Check before money.",ok:"No bad signs. Still be careful."};
+  var advice={
+    danger:["Cut the call now.","Call family or bank on saved number.","Money gone? Call 1930 now."],
+    caution:["Cut call. Call back on saved number.","Ask family secret word.","Never tell OTP. Never install app."],
+    ok:["Money asked? Call back on saved number.","Voice can be copied by computer.","Make family secret word today."]
+  };
+  $("callCard").innerHTML='<div class="call-ic">'+ICON.phone+'</div><p class="call-q">'+heads[level]+'</p>'+
+    '<button class="bigbtn blue" id="callAgain" type="button">Check another call</button>';
+  $("callAgain").addEventListener("click",resetCall);
+  var v={icon:VERDICTS[level].icon};
+  $("callResult").innerHTML=
+    '<div class="verdict '+level+'"><div class="badge">'+ICON[v.icon]+'</div><h3>'+heads[level]+'</h3><p>'+subs[level]+'</p>'+listenBtn("callListen")+'</div>'+
+    doHtml(advice[level]);
+  var spoken=heads[level]+" "+subs[level]+" What to do: "+advice[level].join(" ");
+  $("callListen").addEventListener("click",function(){speak(spoken,this)});
+  $("callResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+renderCall();
+
+/* ---------- notice explainer ---------- */
+var NOTICE_EXAMPLE="Office of the District Court. Summons to appear before the Metropolitan Magistrate on 28 December 2026 at 10:30 AM in connection with case no. CC/4521/2026. Fine amount up to Rs 200 may be imposed. Carry a government ID proof. Failure to appear may lead to further proceedings.";
+var NOTICE_TYPES=[
+  {re:/summons|court|magistrate|appear before|hearing/i,name:"Court paper",
+   plain:"Court is calling you on a fixed date.",
+   next:["Go on that date. Take Aadhaar card and this paper.","Pay fine only inside court. Take receipt.","Never pay on phone to cancel court paper."]},
+  {re:/income tax|assessment|itr|tax notice|demand notice/i,name:"Tax paper",
+   plain:"Tax office is asking about your income or tax money.",
+   next:["Check same paper on incometax.gov.in.","Do not miss reply date.","Big money? Show paper to a CA."]},
+  {re:/challan|traffic|vehicle|over.?speed|helmet|signal/i,name:"Traffic fine",
+   plain:"Fine for a vehicle. Camera or police gave it.",
+   next:["Check fine on official Parivahan site.","Pay only on official site.","Not your vehicle? Complain on official site."]},
+  {re:/police|fir|station|investigation|statement/i,name:"Police paper",
+   plain:"Police want you to come or reply.",
+   next:["Go to named police station. Take ID and paper.","Take one trusted person with you.","Police never ask money on call. That is scam."]},
+  {re:/electricity|disconnection|meter|power supply/i,name:"Electricity paper",
+   plain:"About electricity bill or power cut.",
+   next:["Check bill in official app or office.","SMS link for power cut is often scam. Check first."]},
+  {re:/bank|loan|emi|overdue|recovery|credit card/i,name:"Bank / loan paper",
+   plain:"Bank is writing about loan or due money.",
+   next:["Check amount in bank app or branch.","Cannot pay? Go to branch. Ask in writing.","Never tell OTP or PIN."]
+  }
+];
+$("noticeBtn").addEventListener("click",function(){
+  var raw=$("notice").value.trim(),out=$("noticeOut");
+  if(raw.length<20){
+    out.innerHTML='<div class="verdict caution"><div class="badge">'+ICON.bang+'</div><h3>Paste full notice first.</h3><p>Full words, with date and money.</p></div>';
+    out.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  var type=null;
+  for(var i=0;i<NOTICE_TYPES.length;i++){if(NOTICE_TYPES[i].re.test(raw)){type=NOTICE_TYPES[i];break}}
+  var dates=raw.match(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b|\b\d{1,2}\s+(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s+\d{4}\b/gi)||[];
+  var amounts=raw.match(/(₹|rs\.?|inr)\s?[\d,]+/gi)||[];
+  var steps=type?type.next:["Ask named office. Go in person.","Do not pay by link or QR yet.","Keep photo of paper and receipt."];
+  var html='<div class="card notice-type">';
+  if(type)html+='<span class="pill">'+esc(type.name)+'</span><p><strong>'+esc(type.plain)+'</strong></p>';
+  else html+='<p><strong>Not clear.</strong> Ask named office before paying.</p>';
+  if(dates.length||amounts.length){
+    html+='<div class="facts">';
+    if(dates.length)html+='<div class="fact"><span class="ic">'+ICON.cal+'</span><b>'+esc(dates[0])+'</b><span>Date. Do not miss.</span></div>';
+    if(amounts.length)html+='<div class="fact"><span class="ic">'+ICON.rupee+'</span><b>'+esc(amounts[0])+'</b><span>Money in paper</span></div>';
+    html+='</div>';
+  }
+  html+=listenBtn("noticeListen")+'</div>';
+  html+=doHtml(steps);
+  html+='<div class="card"><p style="margin:0"><strong>Simple reading only.</strong> Court or big tax? Show original paper to advocate or CA.</p></div>';
+  out.innerHTML=html;
+  var spoken=(type?type.name+". "+type.plain:"Not clear. Ask named office before paying.")+
+    (dates.length?" Date: "+dates[0]+".":"")+(amounts.length?" Money: "+amounts[0]+".":"")+
+    " What to do: "+steps.join(" ");
+  $("noticeListen").addEventListener("click",function(){speak(spoken,this)});
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("noticeExample").addEventListener("click",function(){$("notice").value=NOTICE_EXAMPLE;$("noticeBtn").click()});
+$("noticeClear").addEventListener("click",function(){$("notice").value="";$("noticeOut").innerHTML=""});
+})();
 </script>
 </body>
 </html>

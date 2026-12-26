@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { SCAM_GUIDES } from "@/lib/guides";
 import { LANGUAGE_OPTIONS } from "@/lib/i18n";
+import { FaqSection } from "./FaqSection";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
@@ -33,7 +36,7 @@ const CHECKERS = [
 
 const PROMISES = [
   "Rules decide, Gemini explains — AI never changes the verdict or invents evidence.",
-  "Never claims anything is '100% safe' and marks unavailable external lookups as 'not checked'.",
+  "Never claims anything is guaranteed safe and marks unavailable external lookups as 'not checked'.",
   "No full Aadhaar, PAN, passport, voter ID, or driving licence input exists anywhere.",
   "Messages, passwords, screenshots, and checked URLs are never stored.",
 ];
@@ -105,6 +108,32 @@ export function OverviewSections() {
           ))}
         </ul>
       </section>
+
+      <section aria-labelledby="guides-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="guides-heading" className="text-lg font-bold text-zinc-100">
+            India scam safety guides
+          </h2>
+          <Link href="/about" className={`text-xs font-semibold text-emerald-300 underline hover:text-emerald-200 ${focusRing}`}>
+            Methodology &amp; honest limits →
+          </Link>
+        </div>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {SCAM_GUIDES.map((g) => (
+            <li key={g.slug} className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+              <Link
+                href={`/guides/${g.slug}`}
+                className={`font-semibold text-emerald-300 underline hover:text-emerald-200 ${focusRing}`}
+              >
+                {g.shortTitle}
+              </Link>
+              <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">{g.directAnswer}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <FaqSection id="home-faq-heading" />
 
       <section
         aria-labelledby="report-now-heading"

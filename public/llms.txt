@@ -1,0 +1,55 @@
+# Fraud Checker by Syeds Enterprises
+
+> Rules-based scam & fraud checker built in India across 7 checkers and 14 Indian languages. Deterministic rules decide the verdict (STOP / CAUTION / LOOKS OK) and quote exact evidence; optional Google Gemini AI explains that evidence in plain language without ever changing the verdict or storing user inputs.
+
+- Production URL: https://fraud.syedsenterprises.org
+- Upcoming Security Suite Home: https://security.syedsenterprises.org
+- Operator: Syeds Enterprises (Founder: Syed Shahed, Hyderabad, India)
+- Contact & Grievance Email: founder@syedsenterprises.org
+- Code License: MIT License (brand, name, shield logo, and hosted service reserved by Syeds Enterprises)
+- Last Updated: 2026-12-27
+
+## Core Architecture (Rules Decide, Gemini Explains)
+
+1. Deterministic rules score concrete signals from 0 to 100 (`STOP` >= 60, `CAUTION` 25-59, `LOOKS OK` 0-24).
+2. High-danger hard rules (OTP/PIN requests, digital-arrest threats, remote-access app installs, fake app-store look-alike domains, APK files sent by strangers, safe-account transfers, UPI refund/prize/job payment traps) force an immediate Hard-rule `STOP` floored at 90/100.
+3. Calibration safeguards: genuine bank alerts warning "Do not share this OTP" score 0 (`LOOKS OK`); bare UPI IDs stay `CAUTION` (25/100); shortened URLs and failed RDAP domain lookups never receive a green `LOOKS OK`.
+4. Optional Gemini (`gemini-3.5-flash-lite`) generates plain-language explanations of rule evidence in the user's selected language and extracts text from screenshots only after explicit user consent.
+
+## 7 Checkers
+
+- Message / Social (100% in-browser): English & Hinglish scam rules with negation awareness.
+- Website Intelligence (SSRF-hardened server route): redirect chain, TLS certificate, DNS, RDAP domain age, HTML credential forms, optional Safe Browsing.
+- App Checker (100% in-browser): Play Store / App Store domain authenticity, package ID parsing, brand impersonation, dangerous permission combos, APK-from-stranger hard STOP.
+- Call Checker (100% in-browser): guided yes/no hard-STOP checks, caller script scan, Indian telephone numbering context.
+- UPI / QR Checker (100% in-browser): local `jsQR` canvas decoding, `pa`/`pn`/`am`/`tn` intent preview before verdict, amount/note mismatch & refund-PIN trap detection.
+- Screenshot Checker (consent-gated): local preview, explicit consent checkbox before Gemini Vision OCR, manual text paste fallback, zero image storage.
+- Privacy Shield: Incident Mode immediate action plans ("I already shared / clicked / paid"), email exposure check (optional HIBP v3), k-anonymity password check (5-char SHA-1 prefix only), phone safety guidance, zero-input Government ID official guides, local digital footprint checklist.
+
+## 14 Supported Languages
+
+English, Hinglish (Roman Hindi), Hindi, Bengali, Telugu, Marathi, Tamil, Urdu (full RTL), Gujarati, Kannada, Malayalam, Punjabi, Odia, and Assamese. Includes Elder Mode (larger typography, touch targets, high contrast) and browser `speechSynthesis` read-aloud.
+
+## Strict Honesty & Privacy Limits
+
+- No user accounts, no analytics, no ad scripts, no mailing list, and zero database or log storage of checked inputs.
+- Never asks for or accepts Aadhaar, PAN, passport, voter ID, or driving licence numbers.
+- No access to Truecaller, private caller databases, or undisclosed government-ID leak lists.
+- No APK binary decompilation/scanning in this version (link and declared metadata only).
+- Never guarantees any link, message, caller, or payee is completely safe; always directs emergency financial fraud victims to India's National Cyber Crime Helpline `1930` and `https://cybercrime.gov.in`.
+
+## Canonical Pages
+
+- Checker Home: https://fraud.syedsenterprises.org/
+- About & Methodology: https://fraud.syedsenterprises.org/about
+- Privacy Notice (DPDP Act 2023): https://fraud.syedsenterprises.org/privacy
+- Data Rights & One-Click Clear Data: https://fraud.syedsenterprises.org/data-rights
+- Terms of Use: https://fraud.syedsenterprises.org/terms
+- Disclaimer: https://fraud.syedsenterprises.org/disclaimer
+- Grievance Redressal: https://fraud.syedsenterprises.org/grievance
+- Contact: https://fraud.syedsenterprises.org/contact
+- Pricing & Refund Policy: https://fraud.syedsenterprises.org/refund
+- Guide — Digital Arrest Scam: https://fraud.syedsenterprises.org/guides/digital-arrest-scam
+- Guide — UPI Refund Scam: https://fraud.syedsenterprises.org/guides/upi-refund-scam
+- Guide — Fake KYC Scam: https://fraud.syedsenterprises.org/guides/fake-kyc-scam
+- Guide — OTP & PIN Scam: https://fraud.syedsenterprises.org/guides/otp-scam

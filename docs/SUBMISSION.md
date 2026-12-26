@@ -17,7 +17,7 @@ People across India receive suspicious SMS messages, WhatsApp forwards, phishing
 ## How Gemini Is Used (Rules Decide, Gemini Explains)
 - The **deterministic rule engine** always decides the verdict (`STOP` / `CAUTION` / `LOOKS_OK`), score (`0–100`, floored at `90` for hard-rule `STOP`), and exact quoted evidence.
 - **Gemini (`gemini-3.5-flash-lite` by default, configurable via `GEMINI_MODEL`)** is used strictly for two bounded tasks:
-  1. **Plain-language explanation** (`/api/explain`): receives a structured, length-capped summary of the rule report (raw user text excluded, wrapped in `<<<REPORT_DATA>>>` untrusted data markers) and writes a short explanation in the user's selected language. System instructions and post-checks forbid verdict changes, invented evidence, and `"100% safe"` claims.
+  1. **Plain-language explanation** (`/api/explain`): receives a structured, length-capped summary of the rule report (raw user text excluded, wrapped in `<<<REPORT_DATA>>>` untrusted data markers) and writes a short explanation in the user's selected language. System instructions and post-checks forbid verdict changes, invented evidence, and guaranteed-safety claims.
   2. **Screenshot OCR** (`/api/check-screenshot`): extracts visible text verbatim only after explicit user consent. Images are never stored or logged.
 - If `GEMINI_API_KEY` is missing, times out, or fails, the full rule-based result still renders cleanly with an honest `"AI explanation not available"` note.
 
@@ -29,7 +29,7 @@ People across India receive suspicious SMS messages, WhatsApp forwards, phishing
 - **Installable PWA**: graphite-and-emerald shield manifest, icons (`192`, `512`, `maskable`), app-shell service worker, and honest offline messaging.
 
 ## Verification & Security Hardening
-- **197 / 197 automated tests passing** (`vitest run`) across all 7 checkers, hard-STOP floor, SSRF bypasses, API abuse, magic-byte upload checks, k-anonymity prefix isolation, Gemini mocked fallbacks, prompt injection boundary, i18n completeness, RTL direction, PWA/manifest/health, and adversarial pre-deploy audit regressions.
+- **207 / 207 automated tests passing** (`vitest run`) across all 7 checkers, hard-STOP floor, SSRF bypasses, API abuse, magic-byte upload checks, k-anonymity prefix isolation, Gemini mocked fallbacks, prompt injection boundary, i18n completeness, RTL direction, PWA/manifest/health, SEO/JSON-LD/data-rights compliance, and adversarial pre-deploy audit regressions.
 - **Security hardening**: flexible IPv4 literal blocking (decimal/hex/octal/shorthand), `zlib` decompressor teardown against bombs, per-hop socket IP pinning, `Content-Type` / body-size / `score` bounds on all API routes, CSP + `nosniff` + `no-referrer` + `DENY` framing + `Permissions-Policy` headers, `0` `npm audit` vulnerabilities, `0` client-bundle secret hits.
 - **Live verified**: Hinglish explanation (`gemini-3.5-flash-lite`), Telugu explanation (`1123 ms`), scam SMS screenshot OCR (`781 ms` → `STOP 100/100`), live website inspection, and desktop + mobile browser checks (`0` console errors, `0` CSP violations, `0px` horizontal overflow).
 

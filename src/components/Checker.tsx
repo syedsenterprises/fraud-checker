@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { analyze, detectInputKind, type CheckerKind, type RiskReport } from "@/lib/engine";
 import { MAX_URL_LENGTH } from "@/lib/engine/checkers/website/urlChecks";
 import {
@@ -11,6 +12,16 @@ import {
   type Language,
 } from "@/lib/i18n";
 import { MODES } from "@/lib/modes";
+import {
+  PRIVACY_SUMMARY_BY_LANG,
+  getClientElderSnapshot,
+  getClientLanguageSnapshot,
+  getServerElderSnapshot,
+  getServerLanguageSnapshot,
+  subscribePreferences,
+  writeLocalElderMode,
+  writeLocalLanguage,
+} from "@/lib/preferences";
 import { SAMPLE_CASES, WEBSITE_SAMPLES } from "@/lib/samples";
 import { AppPanel } from "./AppPanel";
 import { CallPanel } from "./CallPanel";
@@ -19,6 +30,7 @@ import { PrivacyPanel } from "./PrivacyPanel";
 import { PwaControls } from "./PwaControls";
 import { ResultView } from "./ResultView";
 import { ScreenshotPanel } from "./ScreenshotPanel";
+import { SiteFooter } from "./SiteFooter";
 import { UpiPanel } from "./UpiPanel";
 
 const MAX_CHARS = 10000;
@@ -27,8 +39,16 @@ const focusRing =
 
 export function Checker() {
   const [activeKind, setActiveKind] = useState<CheckerKind>("message");
-  const [language, setLanguage] = useState<Language>("en");
-  const [elderMode, setElderMode] = useState(false);
+  const language = useSyncExternalStore(
+    subscribePreferences,
+    getClientLanguageSnapshot,
+    getServerLanguageSnapshot,
+  );
+  const elderMode = useSyncExternalStore(
+    subscribePreferences,
+    getClientElderSnapshot,
+    getServerElderSnapshot,
+  );
   const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
 
   const [text, setText] = useState("");
@@ -43,6 +63,7 @@ export function Checker() {
   const resultRef = useRef<HTMLElement>(null);
 
   const t = I18N[language];
+  const privacySummary = PRIVACY_SUMMARY_BY_LANG[language];
   const langDir = getLanguageDirection(language);
   const elder = getElderModeClasses(elderMode);
   const detectedInMessage = activeKind === "message" ? detectInputKind(text) : "message";
@@ -182,7 +203,9 @@ export function Checker() {
             <select
               id="language-select"
               value={language}
-              onChange={(e) => setLanguage(e.target.value as Language)}
+              onChange={(e) => {
+                writeLocalLanguage(e.target.value as Language);
+              }}
               aria-label={t.languageLabel}
               className={`min-h-11 max-w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-zinc-100 focus:border-emerald-500 ${focusRing}`}
             >
@@ -198,7 +221,7 @@ export function Checker() {
               type="button"
               aria-pressed={elderMode}
               title={t.elderModeHint}
-              onClick={() => setElderMode((v) => !v)}
+              onClick={() => writeLocalElderMode(!elderMode)}
               className={`min-h-11 rounded-xl border px-3.5 text-xs font-bold transition-colors ${focusRing} ${
                 elderMode
                   ? "border-amber-300 bg-amber-300 text-zinc-950"
@@ -506,6 +529,20 @@ export function Checker() {
             </ul>
           </div>
         )}
+
+        <p className="mt-4 border-t border-zinc-800/80 pt-3 text-xs leading-relaxed text-zinc-400">
+          {privacySummary.summary}{" "}
+          <Link href="/privacy" className={`font-medium text-emerald-300 underline hover:text-emerald-200 ${focusRing}`}>
+            {privacySummary.privacyLabel}
+          </Link>{" "}
+          ·{" "}
+          <Link
+            href="/data-rights"
+            className={`font-medium text-zinc-300 underline hover:text-emerald-200 ${focusRing}`}
+          >
+            {privacySummary.dataRightsLabel}
+          </Link>
+        </p>
       </section>
 
       <section ref={resultRef} tabIndex={-1} aria-label="Check result" className="scroll-mt-4 outline-none">
@@ -522,33 +559,7 @@ export function Checker() {
 
       <OverviewSections />
 
-      <footer className="mt-12 border-t border-zinc-800 pt-6 text-xs leading-relaxed text-zinc-500">
-        <p>{t.messages.footerDisclaimer}</p>
-        <p className="mt-2">
-          Cyber fraud helpline:{" "}
-          <a className={`text-zinc-300 underline ${focusRing}`} href="tel:1930">
-            1930
-          </a>{" "}
-          ·{" "}
-          <a
-            className={`text-zinc-300 underline ${focusRing}`}
-            href="https://cybercrime.gov.in"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            cybercrime.gov.in
-          </a>{" "}
-          ·{" "}
-          <a
-            className={`text-zinc-300 underline ${focusRing}`}
-            href="https://sancharsaathi.gov.in"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Sanchar Saathi (Chakshu)
-          </a>
-        </p>
-      </footer>
+      <SiteFooter disclaimerText={t.messages.footerDisclaimer} />
     </div>
   );
 }

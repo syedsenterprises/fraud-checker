@@ -36,7 +36,7 @@
 
 ## 1:55 – 2:00 · Close
 - **Action:** Briefly switch language to **اردو · Urdu** to show native RTL layout, then click back to English / show **Call 1930** and **cybercrime.gov.in**.
-- **Say:** *"14 Indian languages, 7 checkers, zero storage, 197 automated tests, rules decide and Gemini explains. Live at fraud.syedsenterprises.org — Fraud Checker by Syeds Enterprises."*
+- **Say:** *"14 Indian languages, 7 checkers, zero storage, 207 automated tests, rules decide and Gemini explains. Live at fraud.syedsenterprises.org — Fraud Checker by Syeds Enterprises."*
 
 ---
 

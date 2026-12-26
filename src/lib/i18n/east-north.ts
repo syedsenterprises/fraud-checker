@@ -59,6 +59,7 @@ export const EAST_NORTH_LOCALES: Record<"bn" | "pa" | "or" | "as" | "ur", UiStri
       stopReading: "পড়া বন্ধ করুন",
       explainWithAi: "সহজ ভাষায় বুঝুন (AI)",
       explaining: "ব্যাখ্যা তৈরি হচ্ছে…",
+      backToTop: "উপরে ফিরে যান",
     },
     messages: {
       messageLabel: "মেসেজ, সোশ্যাল পোস্ট, লিংক বা নম্বর পেস্ট করুন",
@@ -157,6 +158,7 @@ export const EAST_NORTH_LOCALES: Record<"bn" | "pa" | "or" | "as" | "ur", UiStri
       stopReading: "ਬੰਦ ਕਰੋ",
       explainWithAi: "ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸਮਝੋ (AI)",
       explaining: "ਵਿਆਖਿਆ ਬਣ ਰਹੀ ਹੈ…",
+      backToTop: "ਉੱਪਰ ਵਾਪਸ ਜਾਓ",
     },
     messages: {
       messageLabel: "ਮੈਸੇਜ, ਸੋਸ਼ਲ ਪੋਸਟ, ਲਿੰਕ ਜਾਂ ਨੰਬਰ ਪੇਸਟ ਕਰੋ",
@@ -255,6 +257,7 @@ export const EAST_NORTH_LOCALES: Record<"bn" | "pa" | "or" | "as" | "ur", UiStri
       stopReading: "ବନ୍ଦ କରନ୍ତୁ",
       explainWithAi: "ସହଜ ଭାଷାରେ ବୁଝନ୍ତୁ (AI)",
       explaining: "ବ୍ୟାଖ୍ୟା ପ୍ରସ୍ତୁତ ହେଉଛି…",
+      backToTop: "ଉପରକୁ ଫେରନ୍ତୁ",
     },
     messages: {
       messageLabel: "ମେସେଜ୍, ସୋସିଆଲ୍ ପୋଷ୍ଟ, ଲିଙ୍କ୍ କିମ୍ବା ନମ୍ବର ପେଷ୍ଟ କରନ୍ତୁ",
@@ -353,6 +356,7 @@ export const EAST_NORTH_LOCALES: Record<"bn" | "pa" | "or" | "as" | "ur", UiStri
       stopReading: "বন্ধ কৰক",
       explainWithAi: "সহজ ভাষাত বুজক (AI)",
       explaining: "ব্যাখ্যা তৈয়াৰ হৈছে…",
+      backToTop: "ওপৰলৈ ঘূৰি যাওক",
     },
     messages: {
       messageLabel: "মেছেজ, ছ'চিয়েল প'ষ্ট, লিংক বা নম্বৰ পেষ্ট কৰক",
@@ -451,6 +455,7 @@ export const EAST_NORTH_LOCALES: Record<"bn" | "pa" | "or" | "as" | "ur", UiStri
       stopReading: "بند کریں",
       explainWithAi: "آسان الفاظ میں سمجھیں (AI)",
       explaining: "وضاحت تیار ہو رہی ہے…",
+      backToTop: "اوپر واپس جائیں",
     },
     messages: {
       messageLabel: "پیغام، سوشل پوسٹ، لنک یا نمبر پیسٹ کریں",

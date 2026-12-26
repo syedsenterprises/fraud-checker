@@ -93,6 +93,7 @@ export interface UiStrings {
     stopReading: string;
     explainWithAi: string;
     explaining: string;
+    backToTop: string;
   };
   messages: {
     messageLabel: string;
@@ -180,6 +181,7 @@ const CORE_LOCALES: Record<"en" | "hinglish" | "hi", UiStrings> = {
       stopReading: "Stop reading",
       explainWithAi: "Explain in plain words (AI)",
       explaining: "Generating explanation…",
+      backToTop: "Back to top",
     },
     messages: {
       messageLabel: "Paste the message, social post, link or number",
@@ -278,6 +280,7 @@ const CORE_LOCALES: Record<"en" | "hinglish" | "hi", UiStrings> = {
       stopReading: "Band karein",
       explainWithAi: "Aasaan shabdon mein samjhein (AI)",
       explaining: "Samjhaya ja raha hai…",
+      backToTop: "Upar wapas jayein",
     },
     messages: {
       messageLabel: "Message, social post, link ya number paste karein",
@@ -376,6 +379,7 @@ const CORE_LOCALES: Record<"en" | "hinglish" | "hi", UiStrings> = {
       stopReading: "बोलना बंद करें",
       explainWithAi: "आसान भाषा में समझें (AI)",
       explaining: "व्याख्या तैयार हो रही है…",
+      backToTop: "ऊपर वापस जाएँ",
     },
     messages: {
       messageLabel: "मैसेज, सोशल पोस्ट, लिंक या नंबर पेस्ट करें",

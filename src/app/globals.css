@@ -39,6 +39,15 @@ body {
   animation: rise 0.35s ease-out both;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .elder-mode {
   font-size: 1.125rem;
   line-height: 1.65;

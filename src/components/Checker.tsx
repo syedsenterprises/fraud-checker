@@ -24,6 +24,7 @@ import {
 } from "@/lib/preferences";
 import { SAMPLE_CASES, WEBSITE_SAMPLES } from "@/lib/samples";
 import { AppPanel } from "./AppPanel";
+import { BackToTop } from "./BackToTop";
 import { CallPanel } from "./CallPanel";
 import { OverviewSections } from "./OverviewSections";
 import { PrivacyPanel } from "./PrivacyPanel";
@@ -61,6 +62,7 @@ export function Checker() {
   const [error, setError] = useState("");
   const [runId, setRunId] = useState(0);
   const resultRef = useRef<HTMLElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
 
   const t = I18N[language];
   const privacySummary = PRIVACY_SUMMARY_BY_LANG[language];
@@ -82,6 +84,20 @@ export function Checker() {
       active = false;
     };
   }, []);
+
+  // Auto-scroll active tab into view when the mobile tab strip overflows horizontally
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list || list.scrollWidth <= list.clientWidth) return;
+    const activeTab = document.getElementById(`tab-${activeKind}`);
+    if (!activeTab) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    activeTab.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      inline: "nearest",
+      block: "nearest",
+    });
+  }, [activeKind]);
 
   function focusResult() {
     requestAnimationFrame(() => {
@@ -168,11 +184,11 @@ export function Checker() {
   }
 
   return (
-    <div dir={langDir} className={`mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10 ${elder.wrapper}`}>
-      <header className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div dir={langDir} className={`mx-auto w-full max-w-4xl px-4 pb-20 pt-4 sm:px-6 sm:pb-16 sm:pt-10 ${elder.wrapper}`}>
+      <header className="flex flex-col gap-3 sm:gap-4">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <div className="flex items-center gap-3">
-            <svg aria-hidden="true" viewBox="0 0 32 32" className="size-10 shrink-0">
+            <svg aria-hidden="true" viewBox="0 0 32 32" className="size-9 shrink-0 sm:size-10">
               <path
                 d="M16 3l11 4.4v7.7c0 7-4.7 12.5-11 14.4C9.7 27.6 5 22.1 5 15.1V7.4z"
                 fill="rgb(16 185 129 / 0.12)"
@@ -190,13 +206,13 @@ export function Checker() {
               />
             </svg>
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.appName}</h1>
-              <p className="text-sm text-zinc-400">{t.byline}</p>
+              <h1 className="text-xl font-bold tracking-tight sm:text-3xl">{t.appName}</h1>
+              <p className="text-xs text-zinc-400 sm:text-sm">{t.byline}</p>
             </div>
           </div>
 
           {/* Language picker (14 options, native scripts) & Elder Mode toggle (local state only) */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-nowrap items-center gap-2 sm:w-auto sm:flex-wrap">
             <label htmlFor="language-select" className="sr-only">
               {t.languageLabel}
             </label>
@@ -207,7 +223,7 @@ export function Checker() {
                 writeLocalLanguage(e.target.value as Language);
               }}
               aria-label={t.languageLabel}
-              className={`min-h-11 max-w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-zinc-100 focus:border-emerald-500 ${focusRing}`}
+              className={`min-h-11 min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-zinc-100 focus:border-emerald-500 sm:flex-none sm:max-w-full ${focusRing}`}
             >
               {LANGUAGE_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -222,7 +238,7 @@ export function Checker() {
               aria-pressed={elderMode}
               title={t.elderModeHint}
               onClick={() => writeLocalElderMode(!elderMode)}
-              className={`min-h-11 rounded-xl border px-3.5 text-xs font-bold transition-colors ${focusRing} ${
+              className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl border px-3 text-xs font-bold transition-colors sm:px-3.5 ${focusRing} ${
                 elderMode
                   ? "border-amber-300 bg-amber-300 text-zinc-950"
                   : "border-zinc-700 bg-zinc-950 text-zinc-200 hover:border-zinc-500"
@@ -233,7 +249,7 @@ export function Checker() {
           </div>
         </div>
 
-        <p className={`${elderMode ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"} font-medium text-zinc-200`}>
+        <p className={`${elderMode ? "text-lg sm:text-2xl" : "text-base sm:text-xl"} font-medium text-zinc-200`}>
           {t.taglinePrefix} <span className="font-extrabold text-red-400">{t.taglineStop}</span>.
         </p>
         <PwaControls />
@@ -241,9 +257,10 @@ export function Checker() {
 
       <section
         aria-label="Scam checker"
-        className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-2xl shadow-black/40 sm:p-6"
+        className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-2xl shadow-black/40 sm:mt-6 sm:p-6"
       >
         <div
+          ref={tabListRef}
           role="tablist"
           aria-label="What do you want to check?"
           onKeyDown={(e) => {
@@ -265,7 +282,7 @@ export function Checker() {
             switchTab(next);
             document.getElementById(`tab-${next}`)?.focus();
           }}
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7"
+          className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible sm:pb-0 lg:grid-cols-7"
         >
           {MODES.map((m) => {
             const isSelected = m.kind === activeKind;
@@ -284,7 +301,7 @@ export function Checker() {
                     switchTab(m.kind);
                   }
                 }}
-                className={`${elder.touchTarget} rounded-xl border px-3 py-2 text-start text-sm transition-colors ${focusRing} ${
+                className={`${elder.touchTarget} shrink-0 snap-start whitespace-nowrap rounded-xl border px-3 py-2 text-start text-sm transition-colors sm:whitespace-normal ${focusRing} ${
                   !m.available
                     ? "cursor-not-allowed border-zinc-800 bg-zinc-950/50 text-zinc-400"
                     : isSelected
@@ -560,6 +577,7 @@ export function Checker() {
       <OverviewSections />
 
       <SiteFooter disclaimerText={t.messages.footerDisclaimer} />
+      <BackToTop label={t.buttons.backToTop} />
     </div>
   );
 }

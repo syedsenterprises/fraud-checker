@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #09090b;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 30rem at 50% -10rem, rgb(16 185 129 / 0.08), transparent 70%),
+    #09090b;
+  color: #f4f4f5;
+  overflow-x: hidden;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.35s ease-out both;
+}
+
+.elder-mode {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: #ffffff;
+}
+
+.elder-mode input,
+.elder-mode textarea,
+.elder-mode select,
+.elder-mode button {
+  font-size: 1.05rem;
+}
+
+.elder-mode .border-zinc-800 {
+  border-color: #52525b;
+}
+
+.elder-mode .text-zinc-400,
+.elder-mode .text-zinc-500 {
+  color: #d4d4d8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

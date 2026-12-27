@@ -287,7 +287,7 @@ export const MESSAGE_RULES: MessageRule[] = [
     id: "too_good_offer",
     title: "Prize, lottery or instant-loan bait",
     explanation: "Unexpected winnings, lucky draws and pre-approved loans are common scam openers.",
-    points: 15,
+    points: 30,
     category: "advance_fee",
     match: (t) => anyOf(t, [OFFER]),
   },
